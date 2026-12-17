@@ -1,0 +1,38 @@
+=== YANG MODEL ===
+module: teras-hub
+  +--rw intent
+     +--rw ipv4_block    string
+     +--rw ipv6_block    string
+     +--rw tenants* [name]
+        +--rw name      enumeration
+        +--rw vni       uint32
+        +--rw subnet    string
+        +--rw hosts*    string
+=== VALID INTENT ===
+VALID: intent.json matches teras-hub.yang
+Exit code: 0
+=== INVALID INTENT ===
+REJECTED: libyang err : Unique data leaf(s) "vni" not satisfied in "/teras-hub:intent/tenants[name='research']" and "/teras-hub:intent/tenants[name='startup']". (/teras-hub:intent/tenants[name='startup'])
+YANGLINT[E]: Failed to parse input data file "/tmp/tmp7w763b0f/instance.json".
+Exit code: 1
+=== AUTOMATED TESTS ===
+test_building_overlap (__main__.IntentTests.test_building_overlap) ... ok
+test_different_research_subnet (__main__.IntentTests.test_different_research_subnet) ... ok
+test_duplicate_json_key (__main__.IntentTests.test_duplicate_json_key) ... ok
+test_duplicate_tenant (__main__.IntentTests.test_duplicate_tenant) ... ok
+test_duplicate_vni (__main__.IntentTests.test_duplicate_vni) ... ok
+test_missing_tenant (__main__.IntentTests.test_missing_tenant) ... ok
+test_missing_vni (__main__.IntentTests.test_missing_vni) ... ok
+test_new_unique_vni_allowed (__main__.IntentTests.test_new_unique_vni_allowed) ... ok
+test_other_address_block (__main__.IntentTests.test_other_address_block) ... ok
+test_rejection_stops_before_c2 (__main__.IntentTests.test_rejection_stops_before_c2) ... ok
+test_reserved_and_invalid_subnets (__main__.IntentTests.test_reserved_and_invalid_subnets) ... ok
+test_shared_subnet_allowed (__main__.IntentTests.test_shared_subnet_allowed) ... ok
+test_swapped_host_ports (__main__.IntentTests.test_swapped_host_ports) ... ok
+test_unknown_field (__main__.IntentTests.test_unknown_field) ... ok
+test_vni_range_and_type (__main__.IntentTests.test_vni_range_and_type) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.296s
+
+OK
