@@ -201,13 +201,21 @@ class Lab:
             self.servers.append(node.popen([sys.executable, str(ROOT / "identity.py"),
                                             host["ip"], host["name"]]))
 
+    
     def primary_link(self, up):
         self.net.configLinkStatus("vta", "core1", "up" if up else "down")
+
         if up:
-            # Restoring an interface may require reinstating its probe route.
+            # Restore Edge A's health-probe route through Core 1.
             remote, _ = link_addresses("b", "core1")
-            _, gateway = link_addresses("a", "core1")
-            ip(self.net["vta"], "route", "replace", remote + "/32", "via", gateway)
+            local, gateway = link_addresses("a", "core1")
+
+            ip(self.net["vta"], "route", "replace",
+               remote + "/32", "via", gateway)
+
+            # Restore Core 1's route to Edge A's VTEP.
+            ip(self.net["core1"], "route", "replace",
+               vtep("a") + "/32", "via", local, "dev", "core1a")
 
     def healthy(self, core):
         target, _ = link_addresses("b", core)
@@ -305,8 +313,10 @@ def verify(lab, expected, log):
     log(f"PASS {expected}: three identities, both IP families and 30 directed probes")
 
 
+
 def exercise(lab, log):
     verify(lab, "core1", log)
+
     log("Injecting failure on edge-A to core1")
     try:
         lab.primary_link(False)
@@ -315,6 +325,67 @@ def exercise(lab, log):
     finally:
         lab.primary_link(True)
         log("Restored link. Health-based selection: " + lab.reconcile())
+        time.sleep(2)
+
+    # Temporary diagnostics after restoring Core 1
+    for side in ("a", "b"):
+        edge = lab.net["vt" + side]
+        log(f"edge-{side} links: " + ip(edge, "-br", "link"))
+        log(f"edge-{side} routes: " + ip(edge, "route", "show"))
+        log(f"edge-{side} neighbours: " + ip(edge, "neigh", "show"))
+
+    for core in CORES:
+        router = lab.net[core]
+        log(f"{core} links: " + ip(router, "-br", "link"))
+        log(f"{core} routes: " + ip(router, "route", "show"))
+
+    # Check post-restoration host connectivity
+    startup = lab.net["startup-h1"]
+    target = lab.net["startup-h2"]
+
+    log("Post-restore IPv4 ping: " +
+        startup.cmd("ping -c 2 -W 2 10.58.1.20"))
+
+    log("Post-restore TCP listener: " +
+        target.cmd("ss -lnt"))
+
+    log("Post-restore TCP connection: " +
+        startup.cmd(
+            "python3 -c \"import socket; "
+            "s=socket.socket(); s.settimeout(3); "
+            "print(s.connect_ex(('10.58.1.20',8080))); s.close()\""
+        ))
+
+
+    # Diagnose restored Core 1 underlay connectivity
+    edge_a = lab.net["vta"]
+    edge_b = lab.net["vtb"]
+    core1 = lab.net["core1"]
+
+    checks = [
+        ("edge-A to Core 1", edge_a, "10.58.0.2"),
+        ("edge-A to edge-B underlay", edge_a, "10.58.0.5"),
+        ("edge-A to edge-B VTEP", edge_a, "10.58.255.2"),
+        ("edge-B to Core 1", edge_b, "10.58.0.6"),
+        ("edge-B to edge-A underlay", edge_b, "10.58.0.1"),
+        ("edge-B to edge-A VTEP", edge_b, "10.58.255.1"),
+        ("Core 1 to edge-A", core1, "10.58.0.1"),
+        ("Core 1 to edge-B", core1, "10.58.0.5"),
+    ]
+
+    for label, node, address in checks:
+        log(f"{label}: " +
+            node.cmd(f"ping -c 2 -W 2 {address}"))
+
+    log("Core 1 ARP neighbours: " +
+        ip(core1, "neigh", "show"))
+
+    log("Edge-A VXLAN forwarding database: " +
+        command(edge_a, "bridge", "fdb", "show")[1])
+
+    log("Edge-B VXLAN forwarding database: " +
+        command(edge_b, "bridge", "fdb", "show")[1])
+
     verify(lab, "core1", log)
 
 
