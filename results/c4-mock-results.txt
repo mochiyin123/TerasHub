@@ -1,0 +1,47 @@
+C4 DEVELOPMENT DEMO | Local HTTP mock | No live network
+
+[MOCK] APPLY | CHECK duplicate-vni.json
+Expected C1 rejection: libyang err : Unique data leaf(s) "vni" not satisfied in "/teras-hub:intent/tenants[name='research']" and "/teras-hub:intent/tenants[name='startup']". (/teras-hub:intent/tenants[name='startup'])
+PASS invalid input | zero HTTP requests
+
+[MOCK] PLAN | CHECK intent.json
+CHECK passed using C1 and yanglint
+PLAN 1 field change(s)
+  research.vni: 202 -> 102
+
+[MOCK] APPLY | CHECK intent.json
+CHECK passed using C1 and yanglint
+PLAN 1 field change(s)
+  research.vni: 202 -> 102
+APPLY sent one conditional PUT
+VERIFY passed | mock state matches intent. No Mininet packets tested.
+
+[MOCK] APPLY | CHECK intent.json
+CHECK passed using C1 and yanglint
+PLAN 0 field change(s)
+APPLY skipped | zero writes
+VERIFY passed | mock state matches intent. No Mininet packets tested.
+PASS idempotency | 1 first write, 0 repeat writes
+
+Simulating a manual edit in the mock only
+
+[MOCK] AUDIT | CHECK intent.json
+CHECK passed using C1 and yanglint
+DRIFT since last applied: research.vni: 102 -> 999
+PLAN 1 field change(s)
+  research.vni: 999 -> 102
+PASS stale write rejected by the mock API
+
+[MOCK] APPLY | CHECK intent.json
+CHECK passed using C1 and yanglint
+DRIFT since last applied: research.vni: 102 -> 999
+PLAN 1 field change(s)
+  research.vni: 999 -> 102
+APPLY sent one conditional PUT
+VERIFY passed | mock state matches intent. No Mininet packets tested.
+
+[MOCK] AUDIT | CHECK intent.json
+CHECK passed using C1 and yanglint
+PLAN 0 field change(s)
+
+PASS C4 MOCK DEMO | 2 accepted PUTs in total | live C2 verification pending
