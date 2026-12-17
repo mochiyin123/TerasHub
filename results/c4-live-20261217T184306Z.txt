@@ -1,0 +1,85 @@
+CHECK C1 + path YANG + C2 parser passed
+PLAN fresh lab [('startup', 101), ('research', 102), ('building', 103)]
+PLAN primary, backup, repeat backup, inject one route change, repair, primary
+*** Error setting resource limits. Mininet's performance may be affected.
+CHECK validated target core1
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+PLAN no route changes
+CHECK core1 reaches 10.58.255.1 via 10.58.0.1 dev core1a
+CHECK core1 reaches 10.58.255.2 via 10.58.0.5 dev core1b
+APPLY skipped, zero path writes
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY both edges use core1 and both VNI sets match
+VERIFY verify_connectivity 6 passed
+VERIFY verify_isolation 30 passed
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK validated target core2
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+PLAN ['edge-a core1 -> core2', 'edge-b core1 -> core2']
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+APPLY one path API call
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY both edges use core2 and both VNI sets match
+VERIFY verify_connectivity 6 passed
+VERIFY verify_isolation 30 passed
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK validated target core2
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+PLAN no route changes
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+APPLY skipped, zero path writes
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY both edges use core2 and both VNI sets match
+VERIFY verify_connectivity 6 passed
+VERIFY verify_isolation 30 passed
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+TEST ONLY injecting edge-a drift while cached path stays core2
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK validated target core2
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+DRIFT since last verified core2 {'edge-a': 'core1', 'edge-b': 'core2'}
+PLAN ['edge-a core1 -> core2']
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+APPLY one path API call
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY both edges use core2 and both VNI sets match
+VERIFY verify_connectivity 6 passed
+VERIFY verify_isolation 30 passed
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK validated target core1
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+PLAN ['edge-a core2 -> core1', 'edge-b core2 -> core1']
+CHECK core1 reaches 10.58.255.1 via 10.58.0.1 dev core1a
+CHECK core1 reaches 10.58.255.2 via 10.58.0.5 dev core1b
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+APPLY one path API call
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY both edges use core1 and both VNI sets match
+VERIFY verify_connectivity 6 passed
+VERIFY verify_isolation 30 passed
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+PASS C4 Mininet path demo

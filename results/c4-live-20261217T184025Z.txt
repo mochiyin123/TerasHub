@@ -1,0 +1,30 @@
+CHECK C1 + path YANG + C2 parser passed
+PLAN fresh lab [('startup', 101), ('research', 102), ('building', 103)]
+PLAN primary, backup, repeat backup, inject one route change, repair, primary
+*** Error setting resource limits. Mininet's performance may be affected.
+CHECK validated target core1
+Traceback (most recent call last):
+  File "/TerasHub-Repo/C4/live.py", line 144, in <module>
+    run()
+  File "/TerasHub-Repo/C4/live.py", line 122, in run
+    if reconcile(lab, tenants, primary, primary):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/TerasHub-Repo/C4/live.py", line 71, in reconcile
+    current = observe(lab, tenants)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/TerasHub-Repo/C4/live.py", line 52, in observe
+    links = vxlan_records(state["vxlan"][edge])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/TerasHub-Repo/C4/live.py", line 31, in vxlan_records
+    return json.loads(raw.replace("info: Using default fan map value (33)", ""))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 2 column 415 (char 415)
