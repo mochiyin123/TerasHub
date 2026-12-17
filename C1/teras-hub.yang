@@ -1,0 +1,76 @@
+module teras-hub {
+  yang-version 1.1;
+  namespace "urn:wic2005:teras-hub";
+  prefix th;
+
+  description
+    "Intent for the three-tenant Teras Hub Mininet topology.";
+
+  revision 2026-12-17 {
+    description "Initial C1 model for the shared C2 JSON configuration.";
+  }
+
+  container intent {
+    leaf ipv4_block {
+      type string { pattern '10\.58\.0\.0/16'; }
+      mandatory true;
+    }
+    leaf ipv6_block {
+      type string { pattern 'fd00:2158::/32'; }
+      mandatory true;
+    }
+
+    list tenants {
+      key "name";
+      unique "vni";
+      ordered-by user;
+      min-elements 3;
+      max-elements 3;
+      description
+        "C2 allocates ports by array position. Each tenant owns a distinct VNI.";
+
+      leaf name {
+        type enumeration {
+          enum startup;
+          enum research;
+          enum building;
+        }
+      }
+      leaf vni {
+        type uint32 { range "1..16777215"; }
+        mandatory true;
+      }
+      leaf subnet {
+        type string {
+          pattern '10\.58\.([1-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-4])\.0/24' {
+            error-message "Use a network address from 10.58.1.0/24 through 10.58.254.0/24.";
+          }
+          pattern '10\.58\.99\.0/24' {
+            modifier invert-match;
+            error-message "10.58.99.0/24 is reserved for isolation probes.";
+          }
+        }
+        mandatory true;
+      }
+      leaf-list hosts {
+        type string;
+        ordered-by user;
+        min-elements 2;
+        max-elements 2;
+        description "Edge A first, then Edge B.";
+      }
+
+      must "name != 'research' or subnet = ../tenants[name='startup']/subnet" {
+        error-message "Research and startup must share the same subnet.";
+      }
+      must "name != 'building' or subnet != ../tenants[name='startup']/subnet" {
+        error-message "The building subnet must be separate.";
+      }
+      must "(name='startup' and hosts[1]='startup-h1' and hosts[2]='startup-h2') or "
+         + "(name='research' and hosts[1]='research-h1' and hosts[2]='research-h2') or "
+         + "(name='building' and hosts[1]='cctv-h1' and hosts[2]='door-h2')" {
+        error-message "Host names and order must match the C2 edge assignments.";
+      }
+    }
+  }
+}
