@@ -1,0 +1,16 @@
+=== VALID INTENT ===
+VALID: intent.json matches teras-hub.yang
+OFFLINE PLAN ONLY. No Mininet tests have run.
+startup-h1 10.58.1.10 fd00:2158:1::10 VNI 101 probe 10.58.99.11
+startup-h2 10.58.1.20 fd00:2158:1::20 VNI 101 probe 10.58.99.12
+research-h1 10.58.1.10 fd00:2158:1::10 VNI 102 probe 10.58.99.21
+research-h2 10.58.1.20 fd00:2158:1::20 VNI 102 probe 10.58.99.22
+cctv-h1 10.58.2.10 fd00:2158:2::10 VNI 103 probe 10.58.99.31
+door-h2 10.58.2.20 fd00:2158:2::20 VNI 103 probe 10.58.99.32
+core1 {'a': ('10.58.0.1', '10.58.0.2'), 'b': ('10.58.0.5', '10.58.0.6')}
+core2 {'a': ('10.58.0.9', '10.58.0.10'), 'b': ('10.58.0.13', '10.58.0.14')}
+Exit code: 0
+=== INVALID INTENT ===
+REJECTED: libyang err : Unique data leaf(s) "vni" not satisfied in "/teras-hub:intent/tenants[name='research']" and "/teras-hub:intent/tenants[name='startup']". (/teras-hub:intent/tenants[name='startup'])
+YANGLINT[E]: Failed to parse input data file "/tmp/tmp0lrdyox7/instance.json".
+Exit code: 1
