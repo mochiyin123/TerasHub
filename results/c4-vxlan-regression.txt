@@ -1,0 +1,13 @@
+test_broken_json_reads_live_text (__main__.ParsingTests.test_broken_json_reads_live_text) ... ok
+test_drift_blocks_apply (__main__.ParsingTests.test_drift_blocks_apply) ... ok
+test_duplicate_interface_stops (__main__.ParsingTests.test_duplicate_interface_stops) ... ok
+test_incomplete_record_stops (__main__.ParsingTests.test_incomplete_record_stops) ... ok
+test_json (__main__.ParsingTests.test_json) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.009s
+
+OK
+CHECK test-vta: invalid VXLAN JSON at char 11; reading ip -d link
+CHECK validated target core2
+CHECK test-vta: invalid VXLAN JSON at char 0; reading ip -d link
