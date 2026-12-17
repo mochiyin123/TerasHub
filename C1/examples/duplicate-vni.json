@@ -1,0 +1,33 @@
+{
+  "ipv4_block": "10.58.0.0/16",
+  "ipv6_block": "fd00:2158::/32",
+  "tenants": [
+    {
+      "name": "startup",
+      "vni": 101,
+      "subnet": "10.58.1.0/24",
+      "hosts": [
+        "startup-h1",
+        "startup-h2"
+      ]
+    },
+    {
+      "name": "research",
+      "vni": 101,
+      "subnet": "10.58.1.0/24",
+      "hosts": [
+        "research-h1",
+        "research-h2"
+      ]
+    },
+    {
+      "name": "building",
+      "vni": 103,
+      "subnet": "10.58.2.0/24",
+      "hosts": [
+        "cctv-h1",
+        "door-h2"
+      ]
+    }
+  ]
+}
