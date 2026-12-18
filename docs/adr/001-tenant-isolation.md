@@ -34,9 +34,10 @@ The implementation will be validated using:
 - Same-tenant connectivity tests.
 - Cross-tenant isolation tests.
 - Building-network isolation tests.
-- Underlay path and recovery tests.
+- 30 directed connectivity probes.
+- Core 1 failure, Core 2 failover and Core 1 recovery tests
 
-Actual test outcomes will be recorded in the C2 evidence and results folders.
+All live C2 validation checks passed. Detailed results are recorded in evidence/C2/C2-live-test-2026-12-17.log.
 
 ## References
 
