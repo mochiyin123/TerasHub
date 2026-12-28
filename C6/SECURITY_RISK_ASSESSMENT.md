@@ -1,157 +1,28 @@
+# Teras Hub security risk assessment (C6)
 
-# TerasHub Security Risk Assessment
+Likelihood and damage are our own judgement, not measured rates.
 
-## 1. Introduction
-
-This document identifies the main security risks in the TerasHub
-multi-tenant network and evaluates their likelihood and impact.
-
-The assessment focuses on tenant isolation, VXLAN configuration,
-network path management and security monitoring.
-
-Likelihood and impact ratings are qualitative project assessments,
-not measured incident probabilities.
-
-## 2. Risk Assessment Matrix
-
-| ID | Security Threat | Likelihood | Impact | Risk Level |
+| ID | What could go wrong | Likelihood | Damage | Protection and status |
 |---|---|---|---|---|
-| R1 | Cross-tenant communication caused by incorrect network isolation | Medium | High | High |
-| R2 | Incorrect or duplicated VXLAN Network Identifier (VNI) | Medium | High | High |
-| R3 | Unauthorized or incorrect underlay path changes | Medium | High | High |
-| R4 | Failure to detect network isolation problems | Medium | Medium | Medium |
+| T1 | **Attacker:** a compromised core router joins the building tunnel (VNI 103) | Low | High: reaches CCTV and door systems, which no tenant or outsider may reach | Edges accept VXLAN only from the other edge's address. **Built and tested** |
+| T2 | **Attacker:** as T1, but forging the other edge's address | Low | High: same as T1 | **Not protected.** Our test bypassed the rule. Needs authenticated tunnels, such as IPsec |
+| T3 | **Attacker:** a compromised core reads tenant traffic | Low | High: VXLAN does not encrypt, so tenant data is exposed | **Not protected** (not tested). Needs encryption, such as IPsec |
+| T4 | **Mistake:** two tenants are given the same VNI | Medium | High: tenants could be joined together | The C1 YANG check rejects the intent before it is applied (`results/c1-validation.txt`) |
+| T5 | **Mistake:** a route is changed by hand | Medium | Medium: traffic takes the wrong path or stops | The C4 pipeline detects and repairs it when it runs (`results/c4-live-20261217T184306Z.txt`) |
+| T6 | **Leaked password:** someone takes over a member's GitHub account | Low | High: they can change the intent or code, including removing the firewall rule | **Not built.** Recommended: two-factor login and a required review before merging |
+| T7 | **Failure:** one edge-to-core cable is cut | Medium | High: tenants and building systems lose their connection between edges | Backup routes alone do not recover (ADR 004). To be handled by C5 |
 
-## 3. Risk Details and Mitigation
+Anyone with administrator access to the machine running the lab controls the whole network.
 
-### R1: Cross-Tenant Communication
+## Demonstrated protection
 
-**Description:**
+Command: `python3 C6/protect.py`
+Evidence: `results/C6/c6-protection-20261228T210502Z.txt`
 
-A configuration mistake could allow one tenant to communicate
-with another tenant's devices and access network resources that
-should remain isolated.
-
-**Potential impact:**
-
-- Exposure of tenant information.
-- Unauthorized access to another tenant's network.
-- Loss of network confidentiality.
-
-**Existing protection:**
-
-- Separate OVS VLAN access-port assignments.
-- Separate VXLAN VNIs for each tenant.
-- Cross-tenant connectivity tests.
-
-**Mitigation:**
-
-Run the C6 security audit to verify that same-tenant communication
-works while cross-tenant communication remains blocked.
-
-### R2: Incorrect VXLAN Configuration
-
-**Description:**
-
-An incorrect or duplicated VNI could cause traffic to be associated
-with the wrong tenant.
-
-**Potential impact:**
-
-- Tenant traffic mixing.
-- Loss of network separation.
-- Unintended access between tenants.
-
-**Existing protection:**
-
-- Unique VNI assignments: 101, 102 and 103.
-- C4 checks the actual VXLAN configuration against expected values.
-
-**Mitigation:**
-
-Check VNI assignments on both VXLAN tunnel endpoints and stop
-the audit if the actual assignments do not match expectations.
-
-### R3: Unauthorized or Incorrect Path Changes
-
-**Description:**
-
-An unauthorized or incorrect network path change could disrupt
-traffic or affect communication between the network endpoints.
-
-**Potential impact:**
-
-- Network disruption.
-- Unexpected routing behaviour.
-- Reduced availability.
-
-**Existing protection:**
-
-- C4 CHECK, PLAN, APPLY and VERIFY pipeline.
-- Path selection restricted to configured Core 1 and Core 2.
-- Health checks before recovery.
-
-**Mitigation:**
-
-Require route changes to go through the existing C4 pipeline
-and verify both edge routes after every change.
-
-**Remaining limitation:**
-
-The current demonstration does not implement authenticated
-multi-user management access. Management access control remains
-an area for future improvement.
-
-### R4: Failure to Detect Isolation Problems
-
-**Description:**
-
-An isolation problem may remain unnoticed if the network is not
-regularly tested.
-
-**Potential impact:**
-
-- Security configuration errors may go undetected.
-- Longer time before problems are identified.
-
-**Existing protection:**
-
-- C5 network monitoring.
-- C6 tenant-isolation audit.
-- CSV and JSON test evidence.
-
-**Mitigation:**
-
-Run the security audit after relevant network configuration
-changes and retain the test evidence.
-
-## 4. Security Testing Results
-
-The C6 security audit was executed using a live Mininet network.
-
-| Test | Expected Result | Actual Result |
-|---|---|---|
-| Edge A VNI assignments | Correct | PASS |
-| Edge B VNI assignments | Correct | PASS |
-| Same-tenant connectivity | Allowed | 6/6 PASS |
-| Cross-tenant communication | Blocked | 30/30 PASS |
-
-Overall result: PASS
-
-Evidence:
-
-`results/C6/c6-security-20261228T190002Z.json`
-
-## 5. Conclusion
-
-The security audit demonstrated that the tested TerasHub tenant
-isolation configuration worked as expected.
-
-The three tenants used separate VXLAN VNIs, same-tenant
-connectivity was successful, and all 30 cross-tenant isolation
-tests passed.
-
-The audit provides a repeatable way to check the existing
-security protection and identify potential configuration errors.
-
-Further improvements could include authenticated management
-access and continuous security monitoring.
+| Test | Result |
+|---|---|
+| Attack on CCTV without the rule | 3 of 3 pings answered |
+| Same attack with the rule | 0 of 3 pings answered |
+| Same-tenant traffic with the rule, via core1 and core2 | Pass |
+| Tenant isolation with the rule | Pass |
+| Attack with a forged source address | 3 of 3 pings answered (rule bypassed) |

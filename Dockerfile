@@ -4,7 +4,7 @@ USER root
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y \
-    libyang2-tools \
+    libyang2-tools iptables \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /TerasHub-Repo
