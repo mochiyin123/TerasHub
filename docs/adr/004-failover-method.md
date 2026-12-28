@@ -1,0 +1,58 @@
+# ADR 004 - Failover Method
+
+**Component:** C3 - One job, two ways
+**Status:** Proposed, for group review
+
+## 1. What did we have to decide, and why does it matter?
+
+If core1 fails, all three tenants lose the connection between the two edges. That includes the
+building's CCTV and door systems, so an outage affects safety as well as the tenants' work. Traffic
+must move to core2 without anyone acting. We had to choose how the network does this.
+
+## 2. Which options did we consider?
+
+1. **Ordinary routing.** Each edge has two routes to the other edge: core1 (metric 10, preferred)
+   and core2 (metric 20, backup). The Linux kernel uses the backup when the core1 cable goes down.
+2. **OpenFlow fast failover.** The cores and uplinks are Open vSwitch switches. Each edge switch has
+   a group that sends traffic to the core1 port while it is up, otherwise to the core2 port.
+
+Both carried the same tenants, addresses and VXLAN tunnels, and faced the same failures.
+
+## 3. What did we choose, and what is the evidence?
+
+We ran 10 trials of each failure for each method on 28 December 2026. startup-h1 pinged startup-h2
+every 5 ms for 5 seconds, and the failure happened after 1 second. Outage is lost pings x 5 ms.
+
+| Method | Failure | Recovered | Mean outage | Min | Max |
+|---|---|---|---|---|---|
+| Routing | core1 dies | 10/10 | 3 ms | 0 ms | 5 ms |
+| OpenFlow | core1 dies | 10/10 | 6 ms | 5 ms | 10 ms |
+| Routing | only the edge A to core1 cable is cut | 0/10 | no recovery | - | - |
+| OpenFlow | only the edge A to core1 cable is cut | 0/10 | no recovery | - | - |
+
+Evidence: [full log](../../results/C3/c3-20261228T060947Z.txt) and
+[data](../../results/C3/c3-20261228T060947Z.csv).
+
+**We chose ordinary routing.**
+
+- Both methods recovered every time when core1 died. Routing lost 0 or 1 ping per trial and OpenFlow
+  lost 1 or 2. That gap is about one ping, close to the limit of what this test can measure, so we
+  do not claim that routing is faster in general.
+- Neither method recovered when only one cable was cut, so OpenFlow gave no extra protection.
+- With similar results, the simpler design wins. Our C2 cores are already Linux routers, so routing
+  adds one backup route per edge. OpenFlow would mean replacing the cores with switches and
+  maintaining groups and flow rules.
+
+## 4. What does it cost, and what would make us change it?
+
+**Cost.** Each edge only watches its own cable. When the edge A to core1 cable was cut, edge A moved
+to core2, but edge B still saw its own cable up and kept sending replies to core1, which could not
+deliver them. Backup routes alone are therefore not enough. C2's `reconcile()` covers this case by
+pinging across the core and then moving both edges, but it only runs when it is called.
+
+**Limits of the test.** One laptop, light traffic, and results accurate to about 5 ms. Open vSwitch
+ran in software (`datapath=user`), which may have slowed OpenFlow. Real equipment would differ.
+
+**We would change this if** the cores became OpenFlow switches for another reason, or if a test on
+real equipment showed a clear difference. We should add a check that runs all the time across the
+whole path, for example the C5 monitor, to cover the single-cable failure.

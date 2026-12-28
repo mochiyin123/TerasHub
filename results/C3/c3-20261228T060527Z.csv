@@ -1,0 +1,5 @@
+method,failure,trial,sent,lost,outage_ms,recovered
+routing,core,1,1000,0,0,yes
+routing,link,1,1000,799,,no
+openflow,core,1,1000,1,5,yes
+openflow,link,1,1000,799,,no

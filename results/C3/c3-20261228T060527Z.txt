@@ -1,0 +1,34 @@
+C3 failover, 1 trials each, one ping every 5 ms
+
+=== routing: installed failover rules ===
+edge a: 10.58.255.2 via 10.58.0.2 dev thacore1 src 10.58.255.1 metric 10 
+10.58.255.2 via 10.58.0.10 dev thacore2 src 10.58.255.1 metric 20
+edge b: 10.58.255.1 via 10.58.0.6 dev thbcore1 src 10.58.255.2 metric 10 
+10.58.255.1 via 10.58.0.14 dev thbcore2 src 10.58.255.2 metric 20
+routing baseline, no failure: lost 0/1000
+routing core trial 1: lost 0/1000, about 0 ms
+routing link trial 1: lost 799/1000, DID NOT RECOVER
+
+=== openflow: installed failover rules ===
+OFPST_GROUP_DESC reply (OF1.3) (xid=0x2):
+ group_id=1,type=ff,bucket=watch_port:2,actions=output:2,bucket=watch_port:3,actions=output:3
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=2.244s, table=0, n_packets=50, n_bytes=6794, in_port=1 actions=group:1
+ cookie=0x0, duration=2.227s, table=0, n_packets=63, n_bytes=8342, in_port=2 actions=output:1
+ cookie=0x0, duration=2.210s, table=0, n_packets=6, n_bytes=496, in_port=3 actions=output:1
+OFPST_GROUP_DESC reply (OF1.3) (xid=0x2):
+ group_id=1,type=ff,bucket=watch_port:2,actions=output:2,bucket=watch_port:3,actions=output:3
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=2.182s, table=0, n_packets=63, n_bytes=8578, in_port=1 actions=group:1
+ cookie=0x0, duration=2.166s, table=0, n_packets=54, n_bytes=7130, in_port=2 actions=output:1
+ cookie=0x0, duration=2.145s, table=0, n_packets=4, n_bytes=336, in_port=3 actions=output:1
+openflow baseline, no failure: lost 0/1000
+openflow core trial 1: lost 1/1000, about 5 ms
+openflow link trial 1: lost 799/1000, DID NOT RECOVER
+
+| Method | Failure | Recovered | Mean outage | Min | Max |
+|---|---|---|---|---|---|
+| routing | core | 1/1 | 0 ms | 0 ms | 0 ms |
+| routing | link | 0/1 | no recovery | - | - |
+| openflow | core | 1/1 | 5 ms | 5 ms | 5 ms |
+| openflow | link | 0/1 | no recovery | - | - |
