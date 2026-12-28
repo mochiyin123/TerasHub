@@ -1,0 +1,4 @@
+timestamp,active_core,tenant,source,destination,packet_loss_percent,avg_latency_ms,status,error
+2026-12-28T18:23:36+00:00,core1,startup,startup-h1,10.58.1.20,0.0,0.435,HEALTHY,
+2026-12-28T18:23:36+00:00,core1,research,research-h1,10.58.1.20,0.0,0.405,HEALTHY,
+2026-12-28T18:23:36+00:00,core1,building,cctv-h1,10.58.2.20,0.0,0.307,HEALTHY,

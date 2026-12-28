@@ -1,0 +1,298 @@
+{
+  "timestamp": "2026-12-28T18:59:33.879125+00:00",
+  "vni_checks": [
+    {
+      "edge": "edge-a",
+      "expected": {
+        "vx1": 101,
+        "vx2": 102,
+        "vx3": 103
+      },
+      "actual": {
+        "vx1": 101,
+        "vx2": 102,
+        "vx3": 103
+      },
+      "passed": true
+    },
+    {
+      "edge": "edge-b",
+      "expected": {
+        "vx1": 101,
+        "vx2": 102,
+        "vx3": 103
+      },
+      "actual": {
+        "vx1": 101,
+        "vx2": 102,
+        "vx3": 103
+      },
+      "passed": true
+    }
+  ],
+  "connectivity": {
+    "passed": true,
+    "total_tests": 6,
+    "results": [
+      {
+        "source": "startup-h1",
+        "destination": "startup-h2",
+        "address": "10.58.1.20",
+        "passed": true,
+        "output": "PING 10.58.1.20 (10.58.1.20) 32(60) bytes of data.\n40 bytes from 10.58.1.20: icmp_seq=1 ttl=64 time=1.00 ms\n\n--- 10.58.1.20 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 1.001/1.001/1.001/0.000 ms"
+      },
+      {
+        "source": "startup-h1",
+        "destination": "startup-h2",
+        "address": "fd00:2158:1::20",
+        "passed": true,
+        "output": "PING fd00:2158:1::20 (fd00:2158:1::20) 32 data bytes\n40 bytes from fd00:2158:1::20: icmp_seq=1 ttl=64 time=0.621 ms\n\n--- fd00:2158:1::20 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.621/0.621/0.621/0.000 ms"
+      },
+      {
+        "source": "research-h1",
+        "destination": "research-h2",
+        "address": "10.58.1.20",
+        "passed": true,
+        "output": "PING 10.58.1.20 (10.58.1.20) 32(60) bytes of data.\n40 bytes from 10.58.1.20: icmp_seq=1 ttl=64 time=0.674 ms\n\n--- 10.58.1.20 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.674/0.674/0.674/0.000 ms"
+      },
+      {
+        "source": "research-h1",
+        "destination": "research-h2",
+        "address": "fd00:2158:1::20",
+        "passed": true,
+        "output": "PING fd00:2158:1::20 (fd00:2158:1::20) 32 data bytes\n40 bytes from fd00:2158:1::20: icmp_seq=1 ttl=64 time=0.587 ms\n\n--- fd00:2158:1::20 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.587/0.587/0.587/0.000 ms"
+      },
+      {
+        "source": "cctv-h1",
+        "destination": "door-h2",
+        "address": "10.58.2.20",
+        "passed": true,
+        "output": "PING 10.58.2.20 (10.58.2.20) 32(60) bytes of data.\n40 bytes from 10.58.2.20: icmp_seq=1 ttl=64 time=0.733 ms\n\n--- 10.58.2.20 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.733/0.733/0.733/0.000 ms"
+      },
+      {
+        "source": "cctv-h1",
+        "destination": "door-h2",
+        "address": "fd00:2158:2::20",
+        "passed": true,
+        "output": "PING fd00:2158:2::20 (fd00:2158:2::20) 32 data bytes\n40 bytes from fd00:2158:2::20: icmp_seq=1 ttl=64 time=0.587 ms\n\n--- fd00:2158:2::20 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.587/0.587/0.587/0.000 ms"
+      }
+    ]
+  },
+  "tenant_isolation": {
+    "passed": true,
+    "total_tests": 30,
+    "results": [
+      {
+        "source": "startup-h1",
+        "destination": "startup-h2",
+        "expected_reachable": true,
+        "passed": true,
+        "output": "PING 10.58.99.12 (10.58.99.12) 32(60) bytes of data.\n40 bytes from 10.58.99.12: icmp_seq=1 ttl=64 time=0.360 ms\n\n--- 10.58.99.12 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.360/0.360/0.360/0.000 ms"
+      },
+      {
+        "source": "startup-h1",
+        "destination": "research-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.21 (10.58.99.21) 32(60) bytes of data.\n\n--- 10.58.99.21 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "startup-h1",
+        "destination": "research-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.22 (10.58.99.22) 32(60) bytes of data.\n\n--- 10.58.99.22 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "startup-h1",
+        "destination": "cctv-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.31 (10.58.99.31) 32(60) bytes of data.\n\n--- 10.58.99.31 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "startup-h1",
+        "destination": "door-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.32 (10.58.99.32) 32(60) bytes of data.\n\n--- 10.58.99.32 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "startup-h2",
+        "destination": "startup-h1",
+        "expected_reachable": true,
+        "passed": true,
+        "output": "PING 10.58.99.11 (10.58.99.11) 32(60) bytes of data.\n40 bytes from 10.58.99.11: icmp_seq=1 ttl=64 time=0.136 ms\n\n--- 10.58.99.11 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.136/0.136/0.136/0.000 ms"
+      },
+      {
+        "source": "startup-h2",
+        "destination": "research-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.21 (10.58.99.21) 32(60) bytes of data.\n\n--- 10.58.99.21 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "startup-h2",
+        "destination": "research-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.22 (10.58.99.22) 32(60) bytes of data.\n\n--- 10.58.99.22 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "startup-h2",
+        "destination": "cctv-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.31 (10.58.99.31) 32(60) bytes of data.\n\n--- 10.58.99.31 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "startup-h2",
+        "destination": "door-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.32 (10.58.99.32) 32(60) bytes of data.\n\n--- 10.58.99.32 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h1",
+        "destination": "startup-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.11 (10.58.99.11) 32(60) bytes of data.\n\n--- 10.58.99.11 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h1",
+        "destination": "startup-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.12 (10.58.99.12) 32(60) bytes of data.\n\n--- 10.58.99.12 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h1",
+        "destination": "research-h2",
+        "expected_reachable": true,
+        "passed": true,
+        "output": "PING 10.58.99.22 (10.58.99.22) 32(60) bytes of data.\n40 bytes from 10.58.99.22: icmp_seq=1 ttl=64 time=1.59 ms\n\n--- 10.58.99.22 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 1.590/1.590/1.590/0.000 ms"
+      },
+      {
+        "source": "research-h1",
+        "destination": "cctv-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.31 (10.58.99.31) 32(60) bytes of data.\n\n--- 10.58.99.31 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h1",
+        "destination": "door-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.32 (10.58.99.32) 32(60) bytes of data.\n\n--- 10.58.99.32 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h2",
+        "destination": "startup-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.11 (10.58.99.11) 32(60) bytes of data.\n\n--- 10.58.99.11 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h2",
+        "destination": "startup-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.12 (10.58.99.12) 32(60) bytes of data.\n\n--- 10.58.99.12 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h2",
+        "destination": "research-h1",
+        "expected_reachable": true,
+        "passed": true,
+        "output": "PING 10.58.99.21 (10.58.99.21) 32(60) bytes of data.\n40 bytes from 10.58.99.21: icmp_seq=1 ttl=64 time=0.203 ms\n\n--- 10.58.99.21 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.203/0.203/0.203/0.000 ms"
+      },
+      {
+        "source": "research-h2",
+        "destination": "cctv-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.31 (10.58.99.31) 32(60) bytes of data.\n\n--- 10.58.99.31 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "research-h2",
+        "destination": "door-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.32 (10.58.99.32) 32(60) bytes of data.\n\n--- 10.58.99.32 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "cctv-h1",
+        "destination": "startup-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.11 (10.58.99.11) 32(60) bytes of data.\n\n--- 10.58.99.11 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "cctv-h1",
+        "destination": "startup-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.12 (10.58.99.12) 32(60) bytes of data.\n\n--- 10.58.99.12 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "cctv-h1",
+        "destination": "research-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.21 (10.58.99.21) 32(60) bytes of data.\n\n--- 10.58.99.21 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "cctv-h1",
+        "destination": "research-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.22 (10.58.99.22) 32(60) bytes of data.\n\n--- 10.58.99.22 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "cctv-h1",
+        "destination": "door-h2",
+        "expected_reachable": true,
+        "passed": true,
+        "output": "PING 10.58.99.32 (10.58.99.32) 32(60) bytes of data.\n40 bytes from 10.58.99.32: icmp_seq=1 ttl=64 time=2.02 ms\n\n--- 10.58.99.32 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 2.016/2.016/2.016/0.000 ms"
+      },
+      {
+        "source": "door-h2",
+        "destination": "startup-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.11 (10.58.99.11) 32(60) bytes of data.\n\n--- 10.58.99.11 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "door-h2",
+        "destination": "startup-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.12 (10.58.99.12) 32(60) bytes of data.\n\n--- 10.58.99.12 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "door-h2",
+        "destination": "research-h1",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.21 (10.58.99.21) 32(60) bytes of data.\n\n--- 10.58.99.21 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "door-h2",
+        "destination": "research-h2",
+        "expected_reachable": false,
+        "passed": true,
+        "output": "PING 10.58.99.22 (10.58.99.22) 32(60) bytes of data.\n\n--- 10.58.99.22 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+      },
+      {
+        "source": "door-h2",
+        "destination": "cctv-h1",
+        "expected_reachable": true,
+        "passed": true,
+        "output": "PING 10.58.99.31 (10.58.99.31) 32(60) bytes of data.\n40 bytes from 10.58.99.31: icmp_seq=1 ttl=64 time=0.113 ms\n\n--- 10.58.99.31 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.113/0.113/0.113/0.000 ms"
+      }
+    ]
+  },
+  "passed": true
+}
