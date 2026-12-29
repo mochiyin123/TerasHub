@@ -47,12 +47,20 @@ Evidence: [full log](../../results/C3/c3-20261228T060947Z.txt) and
 
 **Cost.** Each edge only watches its own cable. When the edge A to core1 cable was cut, edge A moved
 to core2, but edge B still saw its own cable up and kept sending replies to core1, which could not
-deliver them. Backup routes alone are therefore not enough. C2's `reconcile()` covers this case by
-pinging across the core and then moving both edges, but it only runs when it is called.
+deliver them. Backup routes alone are therefore not enough. The C5 monitor covers this case: it
+pings across the active core and moves both edges together. In its own test it recovered from this
+cut cable ([data](../../results/C5/c5-monitor-20261228T212748Z.csv)), but that took about a minute.
+
+**Not in the main network yet.** We tested the backup routes only in the C3 lab (`C3/c3.py`). The
+main C2 network has one route per edge, so if core1 dies there, traffic stays down until the C5
+monitor or a person switches cores. Adding the backup routes means changing C2's `select_path()`, and
+C4's `observe()`, which stops if it finds more than one route. C2, C4, C5 and C6 would then need to be
+tested again.
 
 **Limits of the test.** One laptop, light traffic, and results accurate to about 5 ms. Open vSwitch
 ran in software (`datapath=user`), which may have slowed OpenFlow. Real equipment would differ.
 
 **We would change this if** the cores became OpenFlow switches for another reason, or if a test on
-real equipment showed a clear difference. We should add a check that runs all the time across the
-whole path, for example the C5 monitor, to cover the single-cable failure.
+real equipment showed a clear difference. The next step is to add the backup routes to the main
+network: they would react to a dead core within milliseconds, and the C5 monitor would cover the
+failures they cannot see.
