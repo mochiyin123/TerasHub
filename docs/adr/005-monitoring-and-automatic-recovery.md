@@ -1,6 +1,6 @@
 # ADR 005: Monitoring and automatic recovery
 
-- Status: Proposed
+- Status: Accepted
 - Component: C5
 - Owner: Yan Ping
 
@@ -37,7 +37,7 @@ any route. The second verification passed.
 
 ## 4. What does it cost, and what would make us change it?
 
-- Recovery waits for three checks, and each failed check takes several seconds. This is far slower
+- Recovery waits for three checks, and our run took about 80 seconds from cut to verified switch. This is far slower
   than the backup routes in ADR 004. Check times are in the CSV.
 - After one switch, a person must look before anything else moves. A second failure means an outage.
 - It does not switch back to core1 by itself.

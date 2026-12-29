@@ -10,7 +10,7 @@ Likelihood and damage are our own judgement, not measured rates.
 | T4 | **Mistake:** two tenants are given the same VNI | Medium | High: tenants could be joined together | The C1 YANG check rejects the intent before it is applied (`results/c1-validation.txt`) |
 | T5 | **Mistake:** a route is changed by hand | Medium | Medium: traffic takes the wrong path or stops | The C4 pipeline detects and repairs it when it runs (`results/c4-live-20261217T184306Z.txt`) |
 | T6 | **Leaked password:** someone takes over a member's GitHub account | Low | High: they can change the intent or code, including removing the firewall rule | **Not built.** Recommended: two-factor login and a required review before merging |
-| T7 | **Failure:** one edge-to-core cable is cut | Medium | High: tenants and building systems lose their connection between edges | Backup routes alone do not recover (ADR 004). To be handled by C5 |
+| T7 | **Failure:** one edge-to-core cable is cut | Medium | High: tenants and building systems lose their connection between edges | Backup routes alone do not recover (ADR 004). The C5 monitor switched to core2 in our test (ADR 005) |
 
 Anyone with administrator access to the machine running the lab controls the whole network.
 
