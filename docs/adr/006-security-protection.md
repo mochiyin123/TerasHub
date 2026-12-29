@@ -1,6 +1,6 @@
 # ADR 006: Protecting the VXLAN tunnels from the underlay
 
-- Status: Proposed
+- Status: Accepted
 - Component: C6
 - Owner: Yan Ping
 
