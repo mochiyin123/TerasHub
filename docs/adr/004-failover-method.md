@@ -1,7 +1,7 @@
 # ADR 004 - Failover Method
 
 **Component:** C3 - One job, two ways
-**Status:** Proposed, for group review
+**Status:** Accepted
 
 ## 1. What did we have to decide, and why does it matter?
 
