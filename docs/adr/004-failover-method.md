@@ -49,7 +49,11 @@ Evidence: [full log](../../results/C3/c3-20261228T060947Z.txt) and
 to core2, but edge B still saw its own cable up and kept sending replies to core1, which could not
 deliver them. Backup routes alone are therefore not enough. The C5 monitor covers this case: it
 pings across the active core and moves both edges together. In its own test it recovered from this
-cut cable ([data](../../results/C5/c5-monitor-20261228T212748Z.csv)), but that took about a minute.
+cut cable ([data](../../results/C5/c5-monitor-20261228T212748Z.csv)), but that took about 80 seconds.
+
+**How this fits with ADR 005.** This record compares routing with OpenFlow. The main network also uses
+Linux routing, but with one active route that the C5 monitor changes through C4. Its 80 seconds were
+for a cut cable and our 3 ms for a dead core1, so the two times are not a direct comparison.
 
 **Not in the main network yet.** We tested the backup routes only in the C3 lab (`C3/c3.py`). The
 main C2 network has one route per edge, so if core1 dies there, traffic stays down until the C5
