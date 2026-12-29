@@ -85,6 +85,9 @@ def observe(lab, tenants):
         routes = json.loads(state["routes"][edge])
         dst = c2.vtep(peer)
         matches = [r for r in routes if r.get("dst") in (dst, dst + "/32")]
+        if not matches:
+            paths[edge] = "none"
+            continue
         if len(matches) != 1:
             raise RuntimeError(f"{edge} missing or ambiguous route to {dst}")
         gateway = matches[0].get("gateway")

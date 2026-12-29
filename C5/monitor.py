@@ -1,6 +1,14 @@
+"""C5 monitor: check the network repeatedly, warn, and recover through C4.
 
-"""C5 monitoring and automatic failover demonstration."""
+Each check measures packet loss and latency for every tenant and tests the
+active core. Safeguards before any switch:
+  1. the active core must fail FAILS_NEEDED checks in a row
+  2. the other core must pass its own health check
+  3. at most MAX_SWITCHES switches per run, then a person must look
 
+This run injects faults on a fixed schedule to demonstrate each safeguard.
+Run from the repository root:  python3 C5/monitor.py
+"""
 import csv
 import sys
 import time
@@ -8,302 +16,138 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-
-# Make the existing project modules available.
-sys.path[:0] = [
-    str(ROOT / "C1"),
-    str(ROOT / "C2"),
-    str(ROOT / "C4"),
-    str(ROOT / "C5"),
-]
+sys.path[:0] = [str(ROOT / name) for name in ("C1", "C2", "C4", "C5")]
 
 import c2
 import network_api as api
 import live as c4_live
-
 from metrics import collect_all_metrics
 from validate import validate
 
-
-INTENT_PATH = ROOT / "C1" / "intent.json"
-OUTPUT_DIR = ROOT / "results" / "C5"
-
-MAX_RECOVERY_ATTEMPTS = 1
-
-
-def show_metrics(results, active_core, phase):
-    """Display the measurements collected during one monitoring cycle."""
-
-    print(f"\n{phase}")
-    print(f"Active path: {active_core}")
-    print("-" * 65)
-    print(
-        f"{'Tenant':<12}"
-        f"{'Packet Loss':<18}"
-        f"{'Avg Latency':<18}"
-        f"{'Status'}"
-    )
-    print("-" * 65)
-
-    for result in results:
-        loss = result["packet_loss_percent"]
-        latency = result["avg_latency_ms"]
-
-        loss_text = (
-            "N/A" if loss is None else f"{loss:.1f}%"
-        )
-        latency_text = (
-            "N/A" if latency is None else f"{latency:.3f} ms"
-        )
-
-        print(
-            f"{result['tenant']:<12}"
-            f"{loss_text:<18}"
-            f"{latency_text:<18}"
-            f"{result['status']}"
-        )
-
-    print("-" * 65)
+INTENT = ROOT / "C1" / "intent.json"
+INTERVAL = 2       # seconds between checks
+FAILS_NEEDED = 3
+MAX_SWITCHES = 1
+LAST_CHECK = 13
 
 
-def save_metrics(writer, results, active_core, phase):
-    """Save one monitoring cycle to the CSV file."""
+class Monitor:
+    def __init__(self, lab, tenants, writer, primary, backup):
+        self.lab, self.tenants, self.writer = lab, tenants, writer
+        self.primary, self.backup = primary, backup
+        self.failures = 0
+        self.switches = 0
 
-    timestamp = datetime.now(timezone.utc).isoformat(
-        timespec="seconds"
-    )
+    def decide(self):
+        """Test the active core and act. Returns a short description."""
+        active = self.lab.active
+        if self.lab.healthy(active):
+            self.failures = 0
+            return "OK"
+        self.failures += 1
+        if self.failures < FAILS_NEEDED:
+            return f"WARNING {active} failed {self.failures}/{FAILS_NEEDED}"
+        other = self.backup if active == self.primary else self.primary
+        if self.switches >= MAX_SWITCHES:
+            return "ALERT switch limit reached, not switching. A person must check"
+        if not self.lab.healthy(other):
+            return "ALERT both cores unhealthy, not switching"
+        self.switches += 1     # a failed attempt counts too
+        try:
+            c4_live.reconcile(self.lab, self.tenants, other, previous=active)
+        except Exception as error:
+            if self.lab.active != other:   # the routes were never changed
+                return f"ALERT recovery through C4 failed: {error}"
+            # Hosts can still remember the outage for a few seconds (failed ARP).
+            print("MONITOR: verify failed just after switching, checking once more in 5 s")
+            time.sleep(5)
+            try:   # same target, so this writes nothing and only verifies
+                c4_live.reconcile(self.lab, self.tenants, other, previous=other)
+            except Exception as second:
+                return f"ALERT switched to {other} but verify failed: {second}"
+        self.failures = 0
+        return f"SWITCHED {active} -> {other}"
 
-    for result in results:
-        writer.writerow({
-            "timestamp": timestamp,
-            "phase": phase,
-            "active_core": active_core,
-            "tenant": result["tenant"],
-            "source": result["source"],
-            "destination": result["destination"],
-            "packet_loss_percent": result["packet_loss_percent"],
-            "avg_latency_ms": result["avg_latency_ms"],
-            "status": result["status"],
-            "error": result.get("error", ""),
-        })
+    def check(self, number):
+        active = self.lab.active
+        results = collect_all_metrics(self.lab)
+        print(f"\nCHECK {number} | active path {active}")
+        print(f"{'tenant':<10}{'loss':<9}{'latency':<12}status")
+        for r in results:
+            loss = r["packet_loss_percent"]
+            delay = r["avg_latency_ms"]
+            loss_text = "N/A" if loss is None else f"{loss:.0f}%"
+            delay_text = "N/A" if delay is None else f"{delay:.3f} ms"
+            print(f"{r['tenant']:<10}{loss_text:<9}{delay_text:<12}{r['status']}")
+        action = self.decide()
+        print("MONITOR:", action, flush=True)
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        for r in results:
+            self.writer.writerow([now, number, active, r["tenant"], r["packet_loss_percent"],
+                                  r["avg_latency_ms"], r["status"], action])
+        return action
 
 
-def detect_recovery_target(lab, active_core, primary, backup):
-    """Find a healthy alternative to the currently active path."""
+def forwarding(lab, core, value):
+    c2.command(lab.net[core], "sysctl", "-qw", f"net.ipv4.ip_forward={value}")
 
-    print("\nMONITOR: Checking active path health...")
 
-    if lab.healthy(active_core):
-        print(f"MONITOR: {active_core} is healthy.")
-        return None
-
-    print(f"ALERT: {active_core} is unhealthy!")
-
-    # Only consider the other path configured by C4.
-    candidates = [
-        core for core in (primary, backup)
-        if core != active_core
-    ]
-
-    for candidate in candidates:
-        print(f"MONITOR: Checking {candidate}...")
-
-        if lab.healthy(candidate):
-            print(f"MONITOR: {candidate} is healthy.")
-            return candidate
-
-        print(f"WARNING: {candidate} is also unhealthy.")
-
-    raise RuntimeError(
-        "No healthy alternative path. Automatic recovery stopped."
-    )
+def inject(lab, number):
+    """Demo faults. A real deployment would not have this function."""
+    if number == 3:
+        print("\n*** TEST: short core1 glitch")
+        forwarding(lab, "core1", 0)
+    elif number == 4:
+        forwarding(lab, "core1", 1)
+    elif number == 6:
+        print("\n*** TEST: cut the cable between edge A and core1")
+        lab.primary_link(False)
+    elif number == 10:
+        print("\n*** TEST: repair that cable, then break core2")
+        lab.primary_link(True)
+        forwarding(lab, "core2", 0)
 
 
 def main():
-    lab = None
-
-    # Validate the network intent before starting Mininet.
-    print("CHECK: Validating C1 network intent...")
-    validate(INTENT_PATH)
-
-    tenants = c2.load_intent(INTENT_PATH)
-
-    # Read the primary and backup paths from C4.
-    primary = c4_live.check_path("primary")
-    backup = c4_live.check_path("backup")
-
-    if (primary, backup) != ("core1", "core2"):
-        raise RuntimeError("Unexpected primary or backup configuration.")
-
-    print(f"Primary path: {primary}")
-    print(f"Backup path: {backup}")
-
-    # Ensure another lab is not already running.
+    validate(INTENT)
+    tenants = c2.load_intent(INTENT)
+    primary, backup = c4_live.check_path("primary"), c4_live.check_path("backup")
     c2.preflight()
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    folder = ROOT / "results" / "C5"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / datetime.now(timezone.utc).strftime("c5-monitor-%Y%m%dT%H%M%SZ.csv")
 
-    filename = (
-        "c5-monitor-"
-        + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        + ".csv"
-    )
+    lab = None
+    actions = {}
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["timestamp", "check", "active_core", "tenant",
+                         "packet_loss_percent", "avg_latency_ms", "status", "action"])
+        try:
+            lab = api.configure_topology(str(INTENT))
+            monitor = Monitor(lab, tenants, writer, primary, backup)
+            for number in range(1, LAST_CHECK + 1):
+                inject(lab, number)
+                actions[number] = monitor.check(number)
+                stream.flush()
+                time.sleep(INTERVAL)
+        finally:
+            if lab is not None:
+                api.stop_network(lab)
 
-    output_path = OUTPUT_DIR / filename
-
-    fieldnames = [
-        "timestamp",
-        "phase",
-        "active_core",
-        "tenant",
-        "source",
-        "destination",
-        "packet_loss_percent",
-        "avg_latency_ms",
-        "status",
-        "error",
-    ]
-
-    try:
-        print("\nStarting Mininet network...")
-        lab = api.configure_topology(str(INTENT_PATH))
-
-        print("Network started successfully.")
-
-        with output_path.open(
-            "w",
-            newline="",
-            encoding="utf-8",
-        ) as file:
-
-            writer = csv.DictWriter(
-                file,
-                fieldnames=fieldnames,
-            )
-            writer.writeheader()
-
-            # Monitoring cycle 1: baseline.
-            baseline = collect_all_metrics(lab)
-
-            show_metrics(
-                baseline,
-                lab.active,
-                "BASELINE METRICS",
-            )
-
-            save_metrics(
-                writer,
-                baseline,
-                lab.active,
-                "baseline",
-            )
-
-            file.flush()
-
-            if lab.active != primary:
-                raise RuntimeError(
-                    "Network did not start on the configured primary path."
-                )
-
-            print("\nTEST: Injecting a temporary core1 forwarding failure.")
-
-            # TEST ONLY: Disable packet forwarding on Core 1.
-            # The network routes remain available for C4 to inspect.
-            status, output = c2.command(
-                lab.net["core1"],
-                "sysctl",
-                "-w",
-                "net.ipv4.ip_forward=0",
-                check=False,
-            )
-
-            if status != 0:
-                raise RuntimeError(
-                    "Could not inject core1 forwarding failure: " + output
-                )
-
-            time.sleep(0.5)
-
-
-            # Monitor detects the failed path and chooses a healthy backup.
-            active_before = lab.active
-
-            target = detect_recovery_target(
-                lab,
-                active_before,
-                primary,
-                backup,
-            )
-
-            if target is None:
-                raise RuntimeError(
-                    "The injected failure was not detected."
-                )
-
-            # Safeguard: only one automatic recovery attempt per run.
-            recovery_attempts = 0
-
-            if recovery_attempts >= MAX_RECOVERY_ATTEMPTS:
-                raise RuntimeError(
-                    "Recovery attempt limit reached."
-                )
-
-            recovery_attempts += 1
-
-            print("\nAUTOMATIC RECOVERY")
-            print(
-                f"Requesting C4 pipeline: "
-                f"{active_before} -> {target}"
-            )
-
-            # All configuration changes go through C4.
-            changed = c4_live.reconcile(
-                lab,
-                tenants,
-                target,
-                previous=active_before,
-            )
-
-            if not changed:
-                raise RuntimeError(
-                    "C4 did not apply the expected recovery change."
-                )
-
-            # Confirm that the selected path is still healthy.
-            if lab.active != target or not lab.healthy(target):
-                raise RuntimeError(
-                    "Recovery verification failed."
-                )
-
-            print(f"PASS: Automatically recovered to {target}.")
-
-            # Monitoring cycle 2: after automatic recovery.
-            recovered = collect_all_metrics(lab)
-
-            show_metrics(
-                recovered,
-                lab.active,
-                "POST-RECOVERY METRICS",
-            )
-
-            save_metrics(
-                writer,
-                recovered,
-                lab.active,
-                "post_recovery",
-            )
-
-            file.flush()
-
-        print("\nPASS C5 automatic recovery demonstration.")
-        print(f"Recovery attempts: {recovery_attempts}")
-        print(f"Evidence saved to: {output_path}")
-
-    finally:
-        if lab is not None:
-            print("\nStopping Mininet...")
-            api.stop_network(lab)
-            print("Network stopped.")
+    expected = {
+        "short glitch ignored": actions[3].startswith("WARNING") and actions[4] == "OK",
+        "cut cable recovered": actions[8] == "SWITCHED core1 -> core2",
+        "switch limit held": actions[12].startswith("ALERT switch limit") and monitor.switches == 1,
+    }
+    print()
+    for name, ok in expected.items():
+        print(("PASS " if ok else "FAIL ") + name)
+    print("Evidence saved to", path)
+    if not all(expected.values()):
+        sys.exit(1)
+    print("PASS C5 monitor")
 
 
 if __name__ == "__main__":
