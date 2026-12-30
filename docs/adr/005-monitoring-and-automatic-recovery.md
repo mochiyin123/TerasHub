@@ -35,6 +35,24 @@ The first verification after switching had one failed ping (cctv-h1 to door-h2),
 host still remembered the outage. The monitor waits 5 seconds and verifies once more, without writing
 any route. The second verification passed.
 
+### Added after the curveball: MTU warning
+
+Small pings pass even when a backup link is too small for large packets. Each check now also compares
+every tenant's MTU plus 50 bytes (VXLAN) with the smallest link on the core in use. If it does not fit,
+the monitor warns. It does not switch cores or change sizes.
+
+| Test | Result |
+|---|---|
+| Backup path healthy (1500) | No warning |
+| Edge A to core2 link lowered to 1400 | All tenants HEALTHY by ping, but ALERT MTU for all three |
+| Link restored | Warning gone |
+
+Evidence: `results/C5/c5-mtu-20261230T044328Z.csv`. The earlier safeguard tests passed again with this
+change: `results/C5/c5-monitor-20261230T044527Z.csv`.
+
+The warning reads MTU settings on the core in use only. It cannot see a smaller limit hidden inside a
+real network, and it does not warn about the backup core before traffic moves there.
+
 ## 4. What does it cost, and what would make us change it?
 
 - Recovery waits for three checks, and our run took about 80 seconds from cut to verified switch. This is far slower

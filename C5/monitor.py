@@ -29,6 +29,31 @@ INTERVAL = 2       # seconds between checks
 FAILS_NEEDED = 3
 MAX_SWITCHES = 1
 LAST_CHECK = 13
+VXLAN_OVERHEAD = 50   # bytes VXLAN adds to every tenant packet
+
+
+def mtu_of(node, device):
+    text = c2.ip(node, "-o", "link", "show", "dev", device)
+    return int(text.split(" mtu ")[1].split()[0])
+
+
+def mtu_warning(lab):
+    """Compare tenant packet size + 50 with the smallest link on the active core.
+
+    Small pings still pass when this is wrong, so read the MTU settings instead.
+    This only warns: changing cores or sizes is left to a person.
+    """
+    core = lab.active
+    smallest = min(min(mtu_of(lab.net[core], core + side),
+                       mtu_of(lab.net["vt" + side], "th" + side + core))
+                   for side in ("a", "b"))
+    too_big = sorted({h["tenant"] for h in lab.hosts
+                      if mtu_of(lab.net[h["name"]], f"th{h['side']}h{h['port']}")
+                      + VXLAN_OVERHEAD > smallest})
+    if not too_big:
+        return None
+    return (f"ALERT MTU: smallest {core} link is {smallest}, too small for "
+            f"{', '.join(too_big)}. Large transfers may stall")
 
 
 class Monitor:
@@ -81,10 +106,14 @@ class Monitor:
             print(f"{r['tenant']:<10}{loss_text:<9}{delay_text:<12}{r['status']}")
         action = self.decide()
         print("MONITOR:", action, flush=True)
+        warning = mtu_warning(self.lab)   # checks the core in use after deciding
+        if warning:
+            print("MONITOR:", warning, flush=True)
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         for r in results:
             self.writer.writerow([now, number, active, r["tenant"], r["packet_loss_percent"],
-                                  r["avg_latency_ms"], r["status"], action])
+                                  r["avg_latency_ms"], r["status"],
+                                  f"{action} | {warning}" if warning else action])
         return action
 
 

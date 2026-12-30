@@ -1,0 +1,10 @@
+timestamp,check,active_core,tenant,packet_loss_percent,avg_latency_ms,status,action
+2026-12-30T04:43:45+00:00,1,core2,startup,0.0,0.621,HEALTHY,OK
+2026-12-30T04:43:45+00:00,1,core2,research,0.0,0.598,HEALTHY,OK
+2026-12-30T04:43:45+00:00,1,core2,building,0.0,0.308,HEALTHY,OK
+2026-12-30T04:43:57+00:00,2,core2,startup,0.0,0.117,HEALTHY,"OK | ALERT MTU: smallest core2 link is 1400, too small for building, research, startup. Large transfers may stall"
+2026-12-30T04:43:57+00:00,2,core2,research,0.0,0.093,HEALTHY,"OK | ALERT MTU: smallest core2 link is 1400, too small for building, research, startup. Large transfers may stall"
+2026-12-30T04:43:57+00:00,2,core2,building,0.0,0.129,HEALTHY,"OK | ALERT MTU: smallest core2 link is 1400, too small for building, research, startup. Large transfers may stall"
+2026-12-30T04:44:09+00:00,3,core2,startup,0.0,0.134,HEALTHY,OK
+2026-12-30T04:44:09+00:00,3,core2,research,0.0,0.157,HEALTHY,OK
+2026-12-30T04:44:09+00:00,3,core2,building,0.0,0.177,HEALTHY,OK
