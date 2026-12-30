@@ -24,6 +24,15 @@ See [ADR 005](../docs/adr/005-monitoring-and-automatic-recovery.md) for the reas
 
 `python3 C5/test_metrics.py` takes one set of measurements without injecting faults.
 
+## MTU warning
+
+Each check also warns (`ALERT MTU`) when a tenant's packet size plus 50 bytes does not fit the
+smallest link on the active core. It only warns.
+
+    docker exec terashub python3 C5/mtu_demo.py
+
+A good run ends with `PASS C5 MTU warning`.
+
 ## AI use
 
 ChatGPT helped draft the first version of the C5 code. Claude rewrote `monitor.py`, suggested the
