@@ -1,16 +1,16 @@
 # Teras Hub | C2 underlay and tenant overlays
 
-This is a standalone C2 component for WIC2005. The group address plan assumes student ID 23002158 owns 10.58.0.0/16 and fd00:2158::/32. Confirm the lowest full ID and add the member's name in the shared README.
+The integrated project uses [C1 intent](../C1/intent.json). Run the commands below from C2 inside the project container.
 
 ## First run
 
-Extract this folder into the directory shared with your course Linux container or VM. Run the commands in a Linux terminal inside that environment. Use Python 3.8+ with Mininet 2.3, running Open vSwitch daemons, iproute2, iputils-ping, sysctl, IPv6, Linux bridge and VXLAN support. Mininet needs permission to create namespaces and links. An ordinary Windows PowerShell session can only run the offline plan with python.
+Run the commands in a Linux terminal inside the course container, from the `C2` folder (`cd C2`). Use Python 3.8+ with Mininet 2.3, running Open vSwitch daemons, iproute2, iputils-ping, sysctl, IPv6, Linux bridge and VXLAN support. Mininet needs permission to create namespaces and links. An ordinary Windows PowerShell session can only run the offline plan with python.
 
-From the extracted TerasHub-C2 folder run
+From the `C2` folder run
 
 ```bash
-python3 c2.py plan
-sudo python3 c2.py test
+python3 c2.py plan --intent ../C1/intent.json
+python3 c2.py test --intent ../C1/intent.json
 ```
 
 If the course container already runs as root, omit sudo. Allow roughly two minutes for the expected timeouts. The test creates the lab, verifies core1, disconnects the edge-A uplink to core1, checks core2, restores the link and verifies core1 again. It stops the network on exit. Only a completed run ending in PASS C2 live checks counts as a pass. Keep the actual UTC-stamped results/*.log and the matching intent file. A setup failure may occur before a log is opened. Save the terminal error in that case.
@@ -18,7 +18,7 @@ If the course container already runs as root, omit sudo. Allow roughly two minut
 For interactive inspection start a fresh lab with
 
 ```bash
-sudo python3 c2.py cli
+python3 c2.py cli --intent ../C1/intent.json
 ```
 
 At the mininet> prompt enter each line separately
@@ -56,9 +56,9 @@ IPv4 tenant prefixes are /24. IPv6 endpoints end in ::10 and ::20. The two tunne
 - Each right-hand endpoint serves its name on TCP 8080. The two requests to 10.58.1.20 should return startup-h2 and research-h2 respectively. A ping alone cannot identify the responder.
 - The building pair provides a positive control before testing door-h2 from all four other hosts. The test adds an on-link route for the door address with a unique test source so a missing default gateway cannot by itself explain denial.
 - Each host has a unique secondary IPv4 address in 10.58.99.0/24 for testing only. All six use the same on-link test prefix in separate overlays. Each phase expects six successful same-tenant directed pings and 24 unsuccessful cross-tenant pings. These are intended outcomes. Review the live logs for observations.
-- Both edges' next hops and the selected core's outgoing packet counter are recorded around tenant requests. Lab.reconcile checks path-specific reachability on demand and replaces both endpoint routes if needed. This is a scripted C2 path test. The C3 owner still needs to implement and measure the two comparison methods. OVS access ports here face hosts and local VTEPs. An OpenFlow underlay comparison needs controlled uplinks on the routed path.
-- For integration, the C1/C4 owner can validate intent.json with the group's YANG model before calling this component. Lab.build, Lab.primary_link, Lab.reconcile, verify and Lab.close are Python entry points. The standalone plan performs local consistency checks. The group still needs its YANG validation, live diff, idempotent API pipeline and drift detection.
+- Both edges' next hops and the selected core's outgoing packet counter are recorded around tenant requests. Lab.reconcile checks path-specific reachability on demand and replaces both endpoint routes if needed. This is a scripted C2 path test. The two C3 methods are built and measured in `C3/c3.py`.
+- C4 validates the intent with the C1 YANG model before calling this component. Lab.build, Lab.primary_link, Lab.reconcile, verify and Lab.close are Python entry points. The standalone plan performs local consistency checks. YANG validation is in `C1`, and the live diff, repeat check and drift detection are in `C4/live.py`.
 
 ## AI use
 
-ChatGPT helped prepare the C2 topology, addressing, automated checks, documentation and proposed ADR. The group must review this proposal, run the network, and record its own decisions and measurements.
+ChatGPT helped prepare the C2 topology, addressing, automated checks, documentation and proposed ADR. See the [C2 run](../results/all/20261230T100316Z/08-C2.txt) and [ADR 001](../docs/adr/001-tenant-isolation.md).
