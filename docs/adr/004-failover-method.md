@@ -68,3 +68,7 @@ ran in software (`datapath=user`), which may have slowed OpenFlow. Real equipmen
 real equipment showed a clear difference. The next step is to add the backup routes to the main
 network: they would react to a dead core within milliseconds, and the C5 monitor would cover the
 failures they cannot see.
+
+## Repeat measurement on 30 December 2026
+
+In the [40-trial repeat](../../results/C3/c3-20261230T100555Z.csv), both methods recovered in 10/10 core failures and 0/10 single-link failures. Mean estimated outage for a core failure was 5.0 ms for routing and 6.5 ms for OpenFlow, calculated from the CSV. The [console table](../../results/C3/c3-20261230T100555Z.txt) rounds to whole milliseconds. These are separate measurements from the 28 December results above. The difference is smaller than one 5 ms probe interval. Mininet also warned that it could not set resource limits. Host scheduling may affect these estimates.
