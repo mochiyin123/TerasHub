@@ -33,3 +33,7 @@ Evidence: `results/C6/c6-protection-20261228T210502Z.txt`
 
 We would move to IPsec if the cores cannot be trusted. It needs key management, adds packet
 overhead (so the MTU must be reviewed) and we have not built or tested it.
+
+## 30 December repeat
+
+The [filter demonstration](../../results/all/20261230T100316Z/14-C6.txt) again showed the source-address limitation. The [audit](../../results/all/20261230T100316Z/15-C6.txt) confirmed VNI assignments, six connectivity checks and 30 directed isolation checks. These tests do not establish tunnel authentication.

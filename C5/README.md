@@ -37,3 +37,5 @@ A good run ends with `PASS C5 MTU warning`.
 
 ChatGPT helped draft the first version of the C5 code. Claude rewrote `monitor.py`, suggested the
 `C4/live.py` fix and redrafted these documents. We ran the tests in our own Mininet environment.
+
+[Monitor chart](../results/C5/c5-monitor-chart.png)
