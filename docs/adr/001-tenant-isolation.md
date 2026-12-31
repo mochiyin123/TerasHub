@@ -1,5 +1,6 @@
 ﻿# ADR 001: VXLAN-Based Tenant Isolation
 
+* Status: Implemented and tested
 * Component: C2 – Underlay and Tenant Overlays
 
 ## Context
