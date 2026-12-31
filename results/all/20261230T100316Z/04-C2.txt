@@ -1,0 +1,25 @@
+python3 C2/test_mtu_api.py
+
+test_bad_values_and_stale_plans (__main__.Tests.test_bad_values_and_stale_plans) ... ok
+test_lower_then_restore (__main__.Tests.test_lower_then_restore) ... ok
+test_missing_host_is_a_clear_error (__main__.Tests.test_missing_host_is_a_clear_error) ... ok
+test_restore_refused_while_either_core_is_small (__main__.Tests.test_restore_refused_while_either_core_is_small) ... ok
+test_restore_refused_while_tunnel_is_small (__main__.Tests.test_restore_refused_while_tunnel_is_small) ... ok
+test_rollback_ignores_a_wrong_planned_size (__main__.Tests.test_rollback_ignores_a_wrong_planned_size) ... APPLY C2 MTU API r1 1450 -> 1350
+APPLY C2 MTU API r2 1400 -> 1350
+ROLLBACK r1 -> 1450
+ok
+test_rollback_puts_every_host_back (__main__.Tests.test_rollback_puts_every_host_back) ... APPLY C2 MTU API r1 1450 -> 1350
+APPLY C2 MTU API r2 1450 -> 1350
+ROLLBACK r1 -> 1450
+ok
+test_snapshot_covers_both_cores_and_tunnels (__main__.Tests.test_snapshot_covers_both_cores_and_tunnels) ... ok
+test_unsafe_rollback_refused (__main__.Tests.test_unsafe_rollback_refused) ... APPLY C2 MTU API r1 1450 -> 1350
+APPLY C2 MTU API r2 1450 -> 1350
+ROLLBACK r1 -> 1450
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.031s
+
+OK

@@ -1,0 +1,28 @@
+python3 C6/security_audit.py
+
+CHECK: Validating network intent...
+
+Starting Mininet network...
+*** Error setting resource limits. Mininet's performance may be affected.
+Network started successfully.
+
+SECURITY CHECK 1: VXLAN tenant separation
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+PASS: edge-a VNI assignments: {'vx1': 101, 'vx2': 102, 'vx3': 103}
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+PASS: edge-b VNI assignments: {'vx1': 101, 'vx2': 102, 'vx3': 103}
+
+SECURITY CHECK 2: Same-tenant connectivity
+PASS: Same-tenant connectivity 6/6 tests passed.
+
+SECURITY CHECK 3: Cross-tenant isolation
+PASS: Tenant isolation 30/30 tests passed.
+
+=======================================================
+OVERALL SECURITY AUDIT: PASS
+=======================================================
+
+Stopping Mininet...
+Network stopped.
+
+Security evidence saved to: /tmp/teras-03vhfWn1/results/C6/c6-security-20261230T102103Z.json

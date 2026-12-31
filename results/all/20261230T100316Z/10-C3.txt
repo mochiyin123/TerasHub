@@ -1,0 +1,75 @@
+python3 C3/c3.py --trials 10
+
+C3 failover, 10 trials each, one ping every 5 ms
+*** Error setting resource limits. Mininet's performance may be affected.
+
+=== routing: installed failover rules ===
+edge a: 10.58.255.2 via 10.58.0.2 dev thacore1 src 10.58.255.1 metric 10 
+10.58.255.2 via 10.58.0.10 dev thacore2 src 10.58.255.1 metric 20
+edge b: 10.58.255.1 via 10.58.0.6 dev thbcore1 src 10.58.255.2 metric 10 
+10.58.255.1 via 10.58.0.14 dev thbcore2 src 10.58.255.2 metric 20
+routing baseline, no failure: lost 0/1000
+routing core trial 1: lost 1/1000, about 5 ms
+routing core trial 2: lost 1/1000, about 5 ms
+routing core trial 3: lost 1/1000, about 5 ms
+routing core trial 4: lost 1/1000, about 5 ms
+routing core trial 5: lost 1/1000, about 5 ms
+routing core trial 6: lost 1/1000, about 5 ms
+routing core trial 7: lost 1/1000, about 5 ms
+routing core trial 8: lost 1/1000, about 5 ms
+routing core trial 9: lost 1/1000, about 5 ms
+routing core trial 10: lost 1/1000, about 5 ms
+routing link trial 1: lost 800/1000, DID NOT RECOVER
+routing link trial 2: lost 802/1000, DID NOT RECOVER
+routing link trial 3: lost 799/1000, DID NOT RECOVER
+routing link trial 4: lost 801/1000, DID NOT RECOVER
+routing link trial 5: lost 800/1000, DID NOT RECOVER
+routing link trial 6: lost 800/1000, DID NOT RECOVER
+routing link trial 7: lost 800/1000, DID NOT RECOVER
+routing link trial 8: lost 801/1000, DID NOT RECOVER
+routing link trial 9: lost 800/1000, DID NOT RECOVER
+routing link trial 10: lost 802/1000, DID NOT RECOVER
+
+=== openflow: installed failover rules ===
+OFPST_GROUP_DESC reply (OF1.3) (xid=0x2):
+ group_id=1,type=ff,bucket=watch_port:2,actions=output:2,bucket=watch_port:3,actions=output:3
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=2.521s, table=0, n_packets=46, n_bytes=6140, in_port=1 actions=group:1
+ cookie=0x0, duration=2.501s, table=0, n_packets=63, n_bytes=8628, in_port=2 actions=output:1
+ cookie=0x0, duration=2.477s, table=0, n_packets=4, n_bytes=340, in_port=3 actions=output:1
+OFPST_GROUP_DESC reply (OF1.3) (xid=0x2):
+ group_id=1,type=ff,bucket=watch_port:2,actions=output:2,bucket=watch_port:3,actions=output:3
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=2.448s, table=0, n_packets=62, n_bytes=8538, in_port=1 actions=group:1
+ cookie=0x0, duration=2.422s, table=0, n_packets=49, n_bytes=6390, in_port=2 actions=output:1
+ cookie=0x0, duration=2.400s, table=0, n_packets=3, n_bytes=250, in_port=3 actions=output:1
+openflow baseline, no failure: lost 0/1000
+openflow core trial 1: lost 2/1000, about 10 ms
+openflow core trial 2: lost 1/1000, about 5 ms
+openflow core trial 3: lost 2/1000, about 10 ms
+openflow core trial 4: lost 1/1000, about 5 ms
+openflow core trial 5: lost 1/1000, about 5 ms
+openflow core trial 6: lost 1/1000, about 5 ms
+openflow core trial 7: lost 2/1000, about 10 ms
+openflow core trial 8: lost 1/1000, about 5 ms
+openflow core trial 9: lost 1/1000, about 5 ms
+openflow core trial 10: lost 1/1000, about 5 ms
+openflow link trial 1: lost 801/1000, DID NOT RECOVER
+openflow link trial 2: lost 801/1000, DID NOT RECOVER
+openflow link trial 3: lost 801/1000, DID NOT RECOVER
+openflow link trial 4: lost 806/1000, DID NOT RECOVER
+openflow link trial 5: lost 810/1000, DID NOT RECOVER
+openflow link trial 6: lost 807/1000, DID NOT RECOVER
+openflow link trial 7: lost 806/1000, DID NOT RECOVER
+openflow link trial 8: lost 808/1000, DID NOT RECOVER
+openflow link trial 9: lost 801/1000, DID NOT RECOVER
+openflow link trial 10: lost 811/1000, DID NOT RECOVER
+
+| Method | Failure | Recovered | Mean outage | Min | Max |
+|---|---|---|---|---|---|
+| routing | core | 10/10 | 5 ms | 5 ms | 5 ms |
+| routing | link | 0/10 | no recovery | - | - |
+| openflow | core | 10/10 | 6 ms | 5 ms | 10 ms |
+| openflow | link | 0/10 | no recovery | - | - |
+
+Saved /tmp/teras-03vhfWn1/results/C3/c3-20261230T100555Z.txt and /tmp/teras-03vhfWn1/results/C3/c3-20261230T100555Z.csv

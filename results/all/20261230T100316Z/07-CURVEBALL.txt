@@ -1,0 +1,41 @@
+python3 Curveball/test_offline.py
+
+test_bad_fix (__main__.Tests.test_bad_fix) ... ok
+test_checksum_rejected (__main__.Tests.test_checksum_rejected) ... ok
+test_default_can_deliver_all_inner_sizes (__main__.Tests.test_default_can_deliver_all_inner_sizes) ... ok
+test_fetch_from_local_server (__main__.Tests.test_fetch_from_local_server) ... ok
+test_guard_catches_recurrence (__main__.Tests.test_guard_catches_recurrence) ... ok
+test_incomplete_evidence (__main__.Tests.test_incomplete_evidence) ... ok
+test_lab_mapping (__main__.Tests.test_lab_mapping) ... ok
+test_mixed_results (__main__.Tests.test_mixed_results) ... ok
+test_mtu_plan (__main__.Tests.test_mtu_plan) ... CHECK validated MTU policy {'host-mtu': 1350, 'min-underlay': 1400}
+PLAN host MTU [('a', 1450, 1350), ('b', 1450, 1350)]
+APPLY C2 MTU API a 1450 -> 1350
+APPLY C2 MTU API b 1450 -> 1350
+VERIFY host MTU {'primary': {'core1a': 1500}, 'backup': {'core2a': 1400}, 'tunnels': {'vx2': 1450}, 'hosts': {'a': 1350, 'b': 1350}} writes 2
+CHECK validated MTU policy {'host-mtu': 1350, 'min-underlay': 1400}
+PLAN host MTU []
+VERIFY host MTU {'primary': {'core1a': 1500}, 'backup': {'core2a': 1400}, 'tunnels': {'vx2': 1450}, 'hosts': {'a': 1350, 'b': 1350}} writes 0
+CHECK validated MTU policy {'host-mtu': 1350, 'min-underlay': 1400}
+CHECK validated MTU policy {'host-mtu': 1350, 'min-underlay': 1400}
+CHECK validated MTU policy {'host-mtu': 1350, 'min-underlay': 1400}
+ok
+test_no_stall (__main__.Tests.test_no_stall) ... ok
+test_policy (__main__.Tests.test_policy) ... ok
+test_policy_works_on_either_core_but_not_mixed (__main__.Tests.test_policy_works_on_either_core_but_not_mixed) ... CHECK validated MTU policy {'tenant': 'all', 'min-underlay': 1400, 'host-mtu': 1350}
+PLAN host MTU []
+VERIFY host MTU {'primary': {'core1a': 1500}, 'backup': {'core2a': 1400}, 'tunnels': {'vx2': 1450}, 'hosts': {'a': 1350}} writes 0
+CHECK validated MTU policy {'tenant': 'all', 'min-underlay': 1400, 'host-mtu': 1350}
+PLAN host MTU []
+VERIFY host MTU {'primary': {'core1a': 1500}, 'backup': {'core2a': 1400}, 'tunnels': {'vx2': 1450}, 'hosts': {'a': 1350}} writes 0
+CHECK validated MTU policy {'tenant': 'all', 'min-underlay': 1400, 'host-mtu': 1350}
+PLAN host MTU []
+ok
+test_positive (__main__.Tests.test_positive) ... ok
+test_results_table (__main__.Tests.test_results_table) ... ok
+test_server_problem (__main__.Tests.test_server_problem) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.661s
+
+OK

@@ -1,0 +1,42 @@
+python3 C6/protect.py
+
+*** Error setting resource limits. Mininet's performance may be affected.
+1. ATTACK WITHOUT PROTECTION
+PING 10.58.2.10 (10.58.2.10) 56(84) bytes of data.
+64 bytes from 10.58.2.10: icmp_seq=1 ttl=64 time=4.38 ms
+64 bytes from 10.58.2.10: icmp_seq=2 ttl=64 time=0.508 ms
+64 bytes from 10.58.2.10: icmp_seq=3 ttl=64 time=0.254 ms
+
+--- 10.58.2.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2023ms
+rtt min/avg/max/mdev = 0.254/1.714/4.381/1.888 ms
+
+2. ATTACK WITH PROTECTION
+PING 10.58.2.10 (10.58.2.10) 56(84) bytes of data.
+
+--- 10.58.2.10 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2045ms
+
+3. RULE AND DROPPED PACKET COUNT ON EDGE A
+Chain INPUT (policy ACCEPT 12 packets, 1272 bytes)
+    pkts      bytes target     prot opt in     out     source               destination         
+       3      234 DROP       17   --  *      *      !10.58.255.2          0.0.0.0/0            udp dpt:4789
+
+4. NORMAL TRAFFIC STILL WORKS
+Same-tenant connectivity via core1: PASS
+Same-tenant connectivity via core2: PASS
+Tenant isolation: PASS
+
+5. LIMIT TEST: THE ATTACKER FORGES EDGE B'S ADDRESS
+PING 10.58.2.10 (10.58.2.10) 56(84) bytes of data.
+64 bytes from 10.58.2.10: icmp_seq=1 ttl=64 time=1.89 ms
+64 bytes from 10.58.2.10: icmp_seq=2 ttl=64 time=0.533 ms
+64 bytes from 10.58.2.10: icmp_seq=3 ttl=64 time=0.310 ms
+
+--- 10.58.2.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2030ms
+rtt min/avg/max/mdev = 0.310/0.910/1.888/0.697 ms
+Result: the rule was BYPASSED
+
+PASS C6 protection
+Evidence saved to /tmp/teras-03vhfWn1/results/C6/c6-protection-20261230T101954Z.txt
