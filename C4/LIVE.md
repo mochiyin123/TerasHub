@@ -34,8 +34,8 @@ connectivity probes and thirty isolation checks including same-tenant controls.
 The repeat test measures path writes within one lab session. Restarting the script
 creates a new lab. This is a planned switch, separate from C2's link failure test.
 
-Only path selection is managed live. VNI mismatch, unknown gateways or missing
-routes stop the demo for review. No automatic rollback or concurrent writer lock.
+`live.py` manages path selection. A missing edge route is repaired. A VNI mismatch or an
+unknown gateway stops the demo for review. Packet sizes are managed by `mtu_pipeline.py`. Route changes have no automatic rollback or concurrent writer lock. For host MTUs, the C2 API attempts a safe rollback and reports any incomplete restoration.
 Use a single operator. The pre-write reread reduces stale writes but is not atomic.
 Keep the live evidence separate from C4/demo.py mock results.
 
