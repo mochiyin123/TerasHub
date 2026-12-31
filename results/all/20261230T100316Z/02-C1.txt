@@ -1,0 +1,4 @@
+python3 C1/validate.py C1/examples/duplicate-vni.json
+
+REJECTED: libyang err : Unique data leaf(s) "vni" not satisfied in "/teras-hub:intent/tenants[name='research']" and "/teras-hub:intent/tenants[name='startup']". (Data location "/teras-hub:intent/tenants[name='startup']".)
+YANGLINT[E]: Failed to parse input data file "/tmp/tmpbtxqb408/instance.json".

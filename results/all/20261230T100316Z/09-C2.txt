@@ -1,0 +1,75 @@
+python3 C2/mtu_demo.py
+
+C2 MTU demo 2026-12-30T10:05:21+00:00
+*** Error setting resource limits. Mininet's performance may be affected.
+
+1. Core 2 link is only 1400. Traffic is still on Core 1. Apply the policy before any failover
+CHECK validated MTU policy {'tenant': 'all', 'min-underlay': 1400, 'host-mtu': 1350}
+PLAN host MTU [('startup-h1', 1450, 1350), ('startup-h2', 1450, 1350), ('research-h1', 1450, 1350), ('research-h2', 1450, 1350), ('cctv-h1', 1450, 1350), ('door-h2', 1450, 1350)]
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK core1 reaches 10.58.255.1 via 10.58.0.1 dev core1a
+CHECK core1 reaches 10.58.255.2 via 10.58.0.5 dev core1b
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+APPLY C2 MTU API startup-h1 1450 -> 1350
+APPLY C2 MTU API startup-h2 1450 -> 1350
+APPLY C2 MTU API research-h1 1450 -> 1350
+APPLY C2 MTU API research-h2 1450 -> 1350
+APPLY C2 MTU API cctv-h1 1450 -> 1350
+APPLY C2 MTU API door-h2 1450 -> 1350
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY host MTU {'primary': {'core1a': 1500, 'thacore1': 1500, 'core1b': 1500, 'thbcore1': 1500}, 'backup': {'core2a': 1400, 'thacore2': 1400, 'core2b': 1500, 'thbcore2': 1500}, 'tunnels': {'vta:vx1': 1450, 'vta:br1': 1450, 'vta:vx2': 1450, 'vta:br2': 1450, 'vta:vx3': 1450, 'vta:br3': 1450, 'vtb:vx1': 1450, 'vtb:br1': 1450, 'vtb:vx2': 1450, 'vtb:br2': 1450, 'vtb:vx3': 1450, 'vtb:br3': 1450}, 'hosts': {'startup-h1': 1350, 'startup-h2': 1350, 'research-h1': 1350, 'research-h2': 1350, 'cctv-h1': 1350, 'door-h2': 1350}} writes 6
+PASS six hosts lowered to 1350 while Core 1 is in use
+PASS after moving to Core 2, full-size research packets arrive
+
+2. Restore while the link is still small
+REFUSED: 1450 + 50 does not fit core2a (1400) on core2
+PASS unsafe restore refused
+PASS nothing changed
+
+3. Two hosts change, the second one fails (planned with a wrong starting size)
+APPLY C2 MTU API research-h1 1350 -> 1300
+APPLY C2 MTU API research-h2 1400 -> 1300
+ROLLBACK research-h1 -> 1350
+REFUSED: MTU change failed (research-h2 MTU changed since planning); all hosts put back
+PASS failure reported
+PASS first host rolled back, both match again
+
+4. Link repaired, then a full-size policy is applied through C4
+CHECK validated MTU policy {'tenant': 'all', 'min-underlay': 1500, 'host-mtu': 1450}
+PLAN host MTU [('startup-h1', 1350, 1450), ('startup-h2', 1350, 1450), ('research-h1', 1350, 1450), ('research-h2', 1350, 1450), ('cctv-h1', 1350, 1450), ('door-h2', 1350, 1450)]
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+APPLY C2 MTU API startup-h1 1350 -> 1450
+APPLY C2 MTU API startup-h2 1350 -> 1450
+APPLY C2 MTU API research-h1 1350 -> 1450
+APPLY C2 MTU API research-h2 1350 -> 1450
+APPLY C2 MTU API cctv-h1 1350 -> 1450
+APPLY C2 MTU API door-h2 1350 -> 1450
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY host MTU {'primary': {'core1a': 1500, 'thacore1': 1500, 'core1b': 1500, 'thbcore1': 1500}, 'backup': {'core2a': 1500, 'thacore2': 1500, 'core2b': 1500, 'thbcore2': 1500}, 'tunnels': {'vta:vx1': 1450, 'vta:br1': 1450, 'vta:vx2': 1450, 'vta:br2': 1450, 'vta:vx3': 1450, 'vta:br3': 1450, 'vtb:vx1': 1450, 'vtb:br1': 1450, 'vtb:vx2': 1450, 'vtb:br2': 1450, 'vtb:vx3': 1450, 'vtb:br3': 1450}, 'hosts': {'startup-h1': 1450, 'startup-h2': 1450, 'research-h1': 1450, 'research-h2': 1450, 'cctv-h1': 1450, 'door-h2': 1450}} writes 6
+CHECK validated MTU policy {'tenant': 'all', 'min-underlay': 1500, 'host-mtu': 1450}
+PLAN host MTU []
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY host MTU {'primary': {'core1a': 1500, 'thacore1': 1500, 'core1b': 1500, 'thbcore1': 1500}, 'backup': {'core2a': 1500, 'thacore2': 1500, 'core2b': 1500, 'thbcore2': 1500}, 'tunnels': {'vta:vx1': 1450, 'vta:br1': 1450, 'vta:vx2': 1450, 'vta:br2': 1450, 'vta:vx3': 1450, 'vta:br3': 1450, 'vtb:vx1': 1450, 'vtb:br1': 1450, 'vtb:vx2': 1450, 'vtb:br2': 1450, 'vtb:vx3': 1450, 'vtb:br3': 1450}, 'hosts': {'startup-h1': 1450, 'startup-h2': 1450, 'research-h1': 1450, 'research-h2': 1450, 'cctv-h1': 1450, 'door-h2': 1450}} writes 0
+PASS six hosts restored to 1450, repeat wrote nothing
+PASS tenant connectivity
+PASS tenant isolation
+
+PASS C2 MTU demo

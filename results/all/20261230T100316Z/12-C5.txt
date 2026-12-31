@@ -1,0 +1,135 @@
+python3 C5/monitor.py
+
+*** Error setting resource limits. Mininet's performance may be affected.
+
+CHECK 1 | active path core1
+tenant    loss     latency     status
+startup   0%       1.192 ms    HEALTHY
+research  0%       0.401 ms    HEALTHY
+building  0%       1.033 ms    HEALTHY
+MONITOR: OK
+
+CHECK 2 | active path core1
+tenant    loss     latency     status
+startup   0%       0.343 ms    HEALTHY
+research  0%       0.319 ms    HEALTHY
+building  0%       0.325 ms    HEALTHY
+MONITOR: OK
+
+*** TEST: short core1 glitch
+
+CHECK 3 | active path core1
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+MONITOR: WARNING core1 failed 1/3
+
+CHECK 4 | active path core1
+tenant    loss     latency     status
+startup   0%       2.195 ms    HEALTHY
+research  0%       2.309 ms    HEALTHY
+building  0%       1.689 ms    HEALTHY
+MONITOR: OK
+
+CHECK 5 | active path core1
+tenant    loss     latency     status
+startup   0%       1.125 ms    HEALTHY
+research  0%       0.944 ms    HEALTHY
+building  0%       0.304 ms    HEALTHY
+MONITOR: OK
+
+*** TEST: cut the cable between edge A and core1
+
+CHECK 6 | active path core1
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+MONITOR: WARNING core1 failed 1/3
+
+CHECK 7 | active path core1
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+MONITOR: WARNING core1 failed 2/3
+
+CHECK 8 | active path core1
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+CHECK validated target core2
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+DRIFT since last verified core1 {'edge-a': 'none', 'edge-b': 'core1'}
+PLAN ['edge-a none -> core2', 'edge-b core1 -> core2']
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+APPLY one path API call
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY both edges use core2 and both VNI sets match
+[{'source': 'cctv-h1', 'destination': 'door-h2', 'address': '10.58.2.20', 'passed': False, 'output': 'PING 10.58.2.20 (10.58.2.20) 32(60) bytes of data.\nFrom 10.58.2.10 icmp_seq=1 Destination Host Unreachable\n\n--- 10.58.2.20 ping statistics ---\n1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms'}]
+MONITOR: verify failed just after switching, checking once more in 5 s
+CHECK validated target core2
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+PLAN no route changes
+CHECK core2 reaches 10.58.255.1 via 10.58.0.9 dev core2a
+CHECK core2 reaches 10.58.255.2 via 10.58.0.13 dev core2b
+APPLY skipped, zero path writes
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+VERIFY both edges use core2 and both VNI sets match
+VERIFY verify_connectivity 6 passed
+VERIFY verify_isolation 30 passed
+CHECK vta: invalid VXLAN JSON at char 0; reading ip -d link
+CHECK vtb: invalid VXLAN JSON at char 0; reading ip -d link
+MONITOR: SWITCHED core1 -> core2
+
+CHECK 9 | active path core2
+tenant    loss     latency     status
+startup   0%       0.752 ms    HEALTHY
+research  0%       0.759 ms    HEALTHY
+building  0%       0.377 ms    HEALTHY
+MONITOR: OK
+
+*** TEST: repair that cable, then break core2
+
+CHECK 10 | active path core2
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+MONITOR: WARNING core2 failed 1/3
+
+CHECK 11 | active path core2
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+MONITOR: WARNING core2 failed 2/3
+
+CHECK 12 | active path core2
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+MONITOR: ALERT switch limit reached, not switching. A person must check
+
+CHECK 13 | active path core2
+tenant    loss     latency     status
+startup   100%     N/A         DEGRADED
+research  100%     N/A         DEGRADED
+building  100%     N/A         DEGRADED
+MONITOR: ALERT switch limit reached, not switching. A person must check
+
+PASS short glitch ignored
+PASS cut cable recovered
+PASS switch limit held
+Evidence saved to /tmp/teras-03vhfWn1/results/C5/c5-monitor-20261230T101457Z.csv
+PASS C5 monitor

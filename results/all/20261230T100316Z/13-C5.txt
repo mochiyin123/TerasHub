@@ -1,0 +1,34 @@
+python3 C5/mtu_demo.py
+
+*** Error setting resource limits. Mininet's performance may be affected.
+
+*** TEST: healthy backup path
+
+CHECK 1 | active path core2
+tenant    loss     latency     status
+startup   0%       1.483 ms    HEALTHY
+research  0%       2.316 ms    HEALTHY
+building  0%       1.848 ms    HEALTHY
+MONITOR: OK
+
+*** TEST: backup link lowered to 1400
+
+CHECK 2 | active path core2
+tenant    loss     latency     status
+startup   0%       0.591 ms    HEALTHY
+research  0%       0.416 ms    HEALTHY
+building  0%       0.495 ms    HEALTHY
+MONITOR: OK
+MONITOR: ALERT MTU: smallest core2 link is 1400, too small for building, research, startup. Large transfers may stall
+
+*** TEST: link restored
+
+CHECK 3 | active path core2
+tenant    loss     latency     status
+startup   0%       0.309 ms    HEALTHY
+research  0%       0.661 ms    HEALTHY
+building  0%       0.406 ms    HEALTHY
+MONITOR: OK
+
+Evidence saved to /tmp/teras-03vhfWn1/results/C5/c5-mtu-20261230T101911Z.csv
+PASS C5 MTU warning
