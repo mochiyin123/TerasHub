@@ -1,0 +1,53 @@
+module teras-mtu {
+  yang-version 1.1;
+  namespace "urn:teras:mtu";
+  prefix tm;
+
+  organization "WIC2005 Group 9";
+  contact "TerasHub repository";
+  description
+    "Packet size policy for tenant hosts. One policy covers all three tenants,
+     because they share both core paths.";
+
+  revision 2026-12-30 {
+    description "Initial version.";
+    reference "ADR 007";
+  }
+
+  container policy {
+    must "host-mtu + 50 <= min-underlay" {
+      error-message "Reserve 50 bytes for IPv4 VXLAN encapsulation.";
+      description
+        "14 Ethernet + 20 IPv4 + 8 UDP + 8 VXLAN. IPv6 tunnels or IPsec add more
+         bytes, so this rule must be recalculated if we move to either.";
+    }
+    description "The packet sizes that C4 checks and applies.";
+    leaf tenant {
+      type enumeration {
+        enum all {
+          description "Every tenant host.";
+        }
+      }
+      mandatory true;
+      description "Which tenants the policy covers.";
+    }
+    leaf min-underlay {
+      type uint16 {
+        range "1330..9000";
+      }
+      units "bytes";
+      mandatory true;
+      description
+        "Smallest packet size that every backup link must carry. Values above
+         1500 allow for jumbo-frame links.";
+    }
+    leaf host-mtu {
+      type uint16 {
+        range "1280..1450";
+      }
+      units "bytes";
+      mandatory true;
+      description "Largest packet a tenant host may send.";
+    }
+  }
+}

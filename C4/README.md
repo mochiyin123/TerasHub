@@ -1,56 +1,323 @@
-# Teras Hub C4 | Local development
+# Teras Hub C4 – Safe Change Pipeline
 
-Keep C4 beside C1 in the group repository. Python 3.8+ and yanglint on PATH are required. The existing C1/validate.py and C1/intent.json supply the check and intended state. No pip packages or Mininet privileges are needed for this exercise.
+- Component: C4
+- Owner: Nariesya
+- Status: Implemented and tested
 
-## One-command rehearsal
+## 1. Overview
 
-From the repository root inside the Linux container run
+C4 provides an automated configuration pipeline that validates network
+intent, identifies required changes, applies changes through an API
+and verifies the resulting network state.
+
+The pipeline follows four stages.
+
+| Stage | Description |
+|---|---|
+| Check | Validate the network intent using C1 and inspect the current network state. |
+| Plan | Compare the current configuration with the desired configuration and identify required changes. |
+| Apply | Apply the required changes through an API. |
+| Verify | Confirm that the resulting configuration matches the intended state. |
+
+C4 supports two testing environments.
+
+- A local HTTP mock API for testing configuration changes without a running network.
+- A live Mininet environment integrated with the C2 Python network API.
+
+The pipeline also supports idempotency, configuration drift detection
+and the MTU policy introduced for the curveball.
+
+## 2. Requirements
+
+The local mock demonstration requires the following.
+
+- Python 3.8 or later
+- yanglint
+- C1/validate.py
+- C1/intent.json
+- C1/teras-hub.yang
+
+No additional Python packages or Mininet privileges are required
+for the mock demonstration.
+
+The live implementation requires the C2 network environment,
+Mininet, Open vSwitch and appropriate privileges.
+
+Run all commands from the repository root inside the Linux container.
+
+## 3. Local Mock Demonstration
+
+Run the automated demonstration.
 
 ```bash
 python3 C4/demo.py
 ```
 
-The demo starts a temporary loopback HTTP server on an available port. It checks rejected input, a read-only plan, an update, a repeat run, simulated drift, rejection of an outdated write and a verified repair. It closes the server when finished. Only the temporary mock is changed. The example uses research VNI 202 initially, 102 in the baseline C1 intent and 999 for a manual edit. The server chooses unused values if these numbers are already taken.
+The demonstration starts a temporary HTTP server and performs the
+following checks.
 
-## Step through the exercise
+1. Reject an invalid configuration containing a duplicate VNI.
+2. Generate a read-only configuration plan.
+3. Apply the validated configuration.
+4. Repeat the same configuration to verify idempotency.
+5. Simulate a manual configuration change.
+6. Detect configuration drift.
+7. Reject an outdated API request.
+8. Repair the configuration and verify the result.
 
-In one terminal from the repository root, leave this running.
+The demonstration uses the following Research VNI values under
+the baseline configuration.
+
+| Configuration | Research VNI |
+|---|---:|
+| Initial mock configuration | 202 |
+| Desired configuration | 102 |
+| Simulated manual change | 999 |
+| Repaired configuration | 102 |
+
+The mock server selects alternative unused values if necessary.
+It shuts down automatically when the demonstration finishes.
+
+## 4. Step-by-Step Demonstration
+
+Start the mock API in the first terminal.
 
 ```bash
 python3 C4/mock_api.py
 ```
 
-In another terminal in the same container run each command separately.
+Open a second terminal in the same container and run each command
+separately.
+
+### 4.1 Generate a configuration plan
 
 ```bash
 python3 C4/pipeline.py plan
+```
+
+### 4.2 Apply the configuration
+
+```bash
 python3 C4/pipeline.py apply
+```
+
+### 4.3 Verify idempotency
+
+```bash
 python3 C4/pipeline.py apply
+```
+
+The second execution should produce zero additional writes.
+
+### 4.4 Simulate configuration drift
+
+```bash
 python3 C4/mock_api.py drift
+```
+
+### 4.5 Detect configuration drift
+
+```bash
 python3 C4/pipeline.py audit
+```
+
+The audit should detect the configuration difference and return
+exit code 3.
+
+### 4.6 Repair and verify the configuration
+
+```bash
 python3 C4/pipeline.py apply
 python3 C4/pipeline.py audit
+```
+
+The final audit should return exit code 0.
+
+### 4.7 Reject invalid intent
+
+```bash
 python3 C4/pipeline.py apply --intent C1/examples/duplicate-vni.json
 ```
 
-The first audit exits 3 because it found a difference. The second exits 0 after repair. The final command exits 1 for the deliberate invalid input. Exit 2 indicates a tool, transport or verification problem. Stop the server with Ctrl+C. Restarting discards its memory. The standalone server binds to 127.0.0.1 on port 8765. The demo uses a separate temporary instance.
+The invalid configuration should be rejected before any HTTP
+request is made.
 
-## Explain the pipeline
+Stop the mock server using Ctrl+C. Restarting the server resets
+its temporary configuration.
 
-1. CHECK calls C1 before the client makes any request. A duplicate VNI must stop execution here.
-2. PLAN compares the running configuration with the validated input. Tenant order matters because the supplied C2 maps array positions to local ports. A difference from the last successfully applied configuration is flagged as drift. A requested edit to intent alone is a planned change.
-3. APPLY recomputes the plan and sends a full configuration only if a difference exists. A version check prevents a stale write. If the state changed, review a fresh plan. After a lost response, re-read state before retrying.
-4. VERIFY reads back the configuration and checks the mock consistency response. A second apply still verifies even when it skips the write.
+## 5. Exit Codes
 
-## Provisional API contract for discussion with Amy
+The following exit codes apply to the mock pipeline.
 
-| Request | Mock response or behaviour |
-| --- | --- |
-| GET /state | JSON with running, last_applied, writes, mode and a version in the ETag header |
-| PUT /state | Full C1 JSON with If-Match. Mock returns 412 for a stale version or 422 for invalid input |
-| GET /verify | If-Match binds the check to the version just read. Returns ok and mode |
-| POST /mock/drift | Lab-only fault injection. Changes the running research VNI while preserving the approved baseline |
+| Exit code | Meaning |
+|---|---|
+| 0 | Successful operation |
+| 1 | Invalid network intent |
+| 2 | Tool, communication or verification failure |
+| 3 | Configuration difference detected during an audit |
 
-The HTTP adapter is api_client.py. Confirm Amy's routes, authentication, response shape, version handling and update scope before connecting. If her API exposes only per-edge updates, coordinate both edges, handle partial failures, and check consistency before reporting success. If it lacks a last-applied snapshot, store a durable verified baseline in the integration. A real GET must inspect the running network. Live verification must include both edges, correct server identities, tenant isolation and the building service control. Replace mock labels and checks when integrating. Keep the fault injection route confined to this mock.
+## 6. Mock HTTP API
 
-For the report, keep mock results labelled as development checks. Collect final evidence on the group's running Mininet network. Include ChatGPT's assistance with the pipeline, mock API, tests and instructions in the group's final AI declaration.
+The standalone mock server runs on `127.0.0.1:8765`.
+
+| Request | Function |
+|---|---|
+| GET /state | Retrieve the running configuration, last applied configuration and write count. |
+| PUT /state | Apply a validated configuration using an If-Match version check. |
+| GET /verify | Verify configuration consistency and VNI uniqueness. |
+| POST /mock/drift | Simulate a manual configuration change for testing. |
+
+The mock API uses ETag and If-Match headers to prevent outdated
+requests from overwriting newer configurations.
+
+An outdated write returns HTTP 412, while invalid configuration
+input returns HTTP 422.
+
+## 7. Live Mininet Integration
+
+The live implementation uses `C4/live.py` and the C2 Python API
+provided by `C2/network_api.py`.
+
+Run the offline validation.
+
+```bash
+python3 C4/live.py
+```
+
+Run the live Mininet demonstration in the privileged lab container
+with Open vSwitch running.
+
+```bash
+python3 C4/live.py --demo
+```
+
+The live pipeline reads the installed routes and VXLAN identifiers
+at both edges before applying changes.
+
+The demonstration performs the following operations.
+
+1. Verify the initial Core 1 configuration.
+2. Switch traffic to Core 2 through the C2 API.
+3. Repeat the Core 2 request to verify idempotency.
+4. Introduce configuration drift at Edge A.
+5. Detect and repair the configuration drift.
+6. Return traffic to Core 1.
+
+The pipeline performs six connectivity checks and 30 directed
+isolation probes during each verification round.
+
+Missing edge routes can be repaired through the path API when
+the target path is healthy. Ambiguous routes, unexpected gateways
+and incorrect VXLAN identifiers stop the operation for review.
+
+Detailed execution instructions are available in
+[LIVE.md](LIVE.md).
+
+## 8. Idempotency and Configuration Drift Detection
+
+Idempotency prevents unnecessary configuration changes when the
+network already matches the desired state.
+
+During the live experiment, repeating the Core 2 request produced
+an empty configuration plan and zero additional path writes.
+
+Configuration drift was introduced by deliberately changing
+Edge A to Core 1 while Edge B remained on Core 2.
+
+The pipeline detected the difference by reading the installed
+routes at both edges, even though the cached active path still
+indicated Core 2.
+
+The intended configuration was restored through one C2 API call
+and verified successfully.
+
+## 9. Curveball Integration
+
+The C4 pipeline was extended to support MTU configuration following
+the investigation of large Research file transfers stalling
+on Core 2.
+
+The implementation uses the following files.
+
+| File | Purpose |
+|---|---|
+| C1/research-mtu.json | Defines the desired MTU policy. |
+| C1/teras-mtu.yang | Validates the MTU policy. |
+| C2/mtu_api.py | Provides the host MTU configuration API. |
+| C4/mtu_pipeline.py | Checks, plans, applies and verifies MTU changes. |
+| Curveball/run.py | Reproduces the problem and verifies recovery. |
+
+The minimum underlay MTU is 1400 bytes. After reserving 50 bytes
+for IPv4 VXLAN encapsulation, the maximum permitted host MTU
+is 1350 bytes.
+
+The policy applies to all six tenant hosts because all three
+tenants share the same underlay paths.
+
+The initial application updated six hosts. Repeating the same
+policy produced zero additional writes.
+
+When the unsafe MTU was deliberately restored on the two Research
+hosts, the C4 guard and C5 monitor detected the problem again.
+
+The MTU policy must be applied explicitly through the C4 pipeline.
+A standard C2 topology build does not apply it automatically.
+
+The C4 guard checks configured interface MTU values. A hidden
+packet-size restriction that is absent from the interface
+configuration may remain undetected. The curveball experiment
+includes separate packet-size probes and file transfers to
+evaluate actual network behaviour.
+
+Further details are available in the
+[Curveball README](../Curveball/README.md) and
+[Curveball Report](../Curveball/REPORT.md).
+
+## 10. Experimental Results
+
+The following results were recorded during the Docker and Mininet
+experiments on 30 December 2026.
+
+| Test | Result | Status |
+|---|---|---|
+| Invalid intent rejection | Zero HTTP requests | PASS |
+| Mock configuration update | One initial write | PASS |
+| Mock idempotency | Zero repeat writes | PASS |
+| Outdated mock API request | Rejected | PASS |
+| VXLAN regression tests | 5/5 passed | PASS |
+| Live Core 1 to Core 2 switch | One path API call | PASS |
+| Live idempotency | Zero repeat path writes | PASS |
+| Configuration drift detection | Edge A drift detected | PASS |
+| Configuration drift repair | One path API call | PASS |
+| Connectivity verification | 6/6 per round | PASS |
+| Isolation verification | 30/30 directed probes per round | PASS |
+| Initial MTU configuration | Six host writes | PASS |
+| MTU idempotency | Zero repeat writes | PASS |
+| MTU recurrence repair | Two host writes | PASS |
+
+## 11. Testing Evidence
+
+- [VXLAN regression tests](../results/all/20261230T100316Z/05-C4.txt)
+- [Mock API demonstration](../results/all/20261230T100316Z/06-C4.txt)
+- [Live Mininet pipeline](../results/all/20261230T100316Z/11-C4.txt)
+- [Curveball default experiment](../results/all/20261230T100316Z/16-CURVEBALL.txt)
+- [Curveball black-hole experiment](../results/all/20261230T100316Z/17-CURVEBALL.txt)
+- [Complete test summary](../results/all/20261230T100316Z/summary.md)
+
+The mock demonstration reports that live verification is pending
+because it only tests the temporary HTTP environment. Live network
+verification is performed separately by `C4/live.py`.
+
+## 12. Architectural Decision Records
+
+- [ADR 002 – Network Intent Validation](../docs/adr/002-intent-validation.md)
+- [ADR 003 – Safe Network Configuration and Live Path Verification](../docs/adr/003-live-path-control.md)
+- [ADR 007 – Research MTU Policy](../docs/adr/007-research-mtu.md)
+
+## 13. AI Assistance
+
+ChatGPT assisted with the configuration pipeline, mock HTTP API,
+live integration, MTU policy, test preparation and documentation.
+
+The experimental results were obtained from the group's Docker
+and Mininet environment.

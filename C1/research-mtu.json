@@ -1,0 +1,7 @@
+{
+  "teras-mtu:policy": {
+    "tenant": "all",
+    "min-underlay": 1400,
+    "host-mtu": 1350
+  }
+}
