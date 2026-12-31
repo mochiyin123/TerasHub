@@ -64,3 +64,7 @@ real network, and it does not warn about the backup core before traffic moves th
 - The demonstration runs 13 checks with injected faults. It is not a permanent service.
 
 We would shorten the checks if this outage is too long for CCTV and door systems.
+
+## 30 December repeat
+
+In the [monitor CSV](../../results/C5/c5-monitor-20261230T101457Z.csv), the first persistent warning was logged at 10:16:34 UTC, the switch at 10:17:39 and the next healthy sample at 10:17:54. These are log times. The [monitor log](../../results/all/20261230T100316Z/12-C5.txt) records a failed connectivity check immediately after switching. Verification passed on retry after five seconds. The monitor refused a further switch at its configured limit. The [MTU warning test](../../results/all/20261230T100316Z/13-C5.txt) also passed.
