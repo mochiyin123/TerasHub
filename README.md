@@ -62,7 +62,7 @@ Nariesya has the lowest student ID in the group. Her ID ends in 2158. The last t
 
 We meet on Google Meet or in person. We coordinate tasks and test requests through WhatsApp and share changes through GitHub. The owner table identifies the component leads. Decision records explain the options, evidence and limitations of each technical choice.
 
-When we disagree, each person explains their preferred option and the trade-offs. We check the project requirements and compare the options using the same lab test where possible. We discuss the results and aim to agree as a group. If we still disagree, we vote. For a tie, we ask the lecturer for guidance. We record the decision and reasoning in the relevant ADR.
+When we disagree, each person explains their preferred option and the trade-offs. We check the project requirements and compare the options using the same lab test where possible. We discuss the results and aim to agree as a group. If we still disagree, we vote. We record the decision and reasoning in the relevant ADR.
 
 ## AI use
 
